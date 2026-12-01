@@ -41,6 +41,7 @@ def plot_s1(s1_data: dict, out_path: Path) -> None:
                 linewidth=1.5,
             )
         ax.set_xscale("log")
+        ax.minorticks_off()
         ax.set_xticks(ns)
         ax.set_xticklabels([str(n) for n in ns], fontsize=8)
         ax.set_xlabel("Component count N")
@@ -59,7 +60,7 @@ def plot_s2(s2_data: dict, out_path: Path) -> None:
     rows = [r for r in s2_data["rows"] if not r.get("oom", False)]
     ns = [r["n"] for r in rows]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 3.5))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.6))
     ax1.plot(
         ns,
         [r["cpu_ms_per_iter"] for r in rows],
@@ -86,8 +87,9 @@ def plot_s2(s2_data: dict, out_path: Path) -> None:
         )
     ax1.set_xscale("log")
     ax1.set_yscale("log")
+    ax1.minorticks_off()
     ax1.set_xticks(ns)
-    ax1.set_xticklabels([str(n) for n in ns], fontsize=7.5)
+    ax1.set_xticklabels([str(n) for n in ns], fontsize=7.5, rotation=25)
     ax1.set_xlabel("Component count N")
     ax1.set_ylabel("Time per gradient iteration (ms)")
     ax1.set_title("Per-iteration scaling")
@@ -120,8 +122,9 @@ def plot_s2(s2_data: dict, out_path: Path) -> None:
         )
     ax2.set_xscale("log")
     ax2.set_yscale("log")
+    ax2.minorticks_off()
     ax2.set_xticks(ns)
-    ax2.set_xticklabels([str(n) for n in ns], fontsize=7.5)
+    ax2.set_xticklabels([str(n) for n in ns], fontsize=7.5, rotation=25)
     ax2.set_xlabel("Component count N")
     ax2.set_ylabel("Total solve time (s)")
     ax2.set_title("End-to-end solve scaling")
