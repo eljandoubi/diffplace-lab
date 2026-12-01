@@ -15,7 +15,101 @@ Committed before running the benchmark studies. Every threshold below is fixed i
 
 ## Results
 
-Study runs (`results/*.json`) and plots will be added in subsequent commits once SA validation tuning and studies S1 to S5 finish.
+Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% bootstrap intervals):
+
+- H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. Two mechanisms drive this gap: $O(N^2)$ pairwise CPU iterations (`65.64 s` at $N=3200, u=0.35$) give the compiled C++17 annealer millions of $O(1)$ spatial-hash moves, and centre-pile initialisation locks in topological crossings during penalty ramping. Starting the gradient placer from the sparse quadratic solve instead (`init_quadratic` in S3 at $N=400$) lowers legal HPWL to `11824.3 mm` at $u=0.35$ (`14.3%` below `SA (1x)` at `13801.2 mm`) and `13638.0 mm` at $u=0.60$ (`21.1%` below `SA (1x)` at `17290.1 mm` and `12.5%` below `SA (4x)` at `15584.9 mm`).
+- H2 (yes): For $N \le 100$, `SA (1x)` is never worse than the centre-started gradient placer: `+0.0%` (`[-7.2, 10.0]%`) at $N=50, u=0.35$, `+16.1%` (`[-2.2, 41.8]%`) at $N=100, u=0.35$, `+23.9%` (`[5.9, 41.6]%`) at $N=50, u=0.60$, and `+17.7%` (`[4.1, 34.3]%`) at $N=100, u=0.60$.
+- H3 (no overall; holds at $N \in \{200, 400\}$): At $u=0.60$, legalisation always raises gradient HPWL by well over `5%` (`+31.7%` to `+94.9%`). At $u=0.35$, the increase stays below `5%` at $N=200$ (`+2.7%`, `[0.8, 4.8]%`) and $N=400$ (`+4.5%`, `[1.8, 7.9]%`), but reaches `+5.8%` at $N=50$, `+12.7%` at $N=100$, and `+12.1%` to `+40.8%` for $N \ge 800$ where the 260-step cap stops above the $10^{-3}$ overlap ratio.
+- H4 (yes): On one `Linux-x86_64` host with an NVIDIA Tesla T4 GPU (`results/s2_gpu_scaling.json`, 80 fixed iterations), GPU iteration time is slower at $N=50$ (`7.63 ms` vs `3.20 ms`, `0.42x`, `[0.40, 0.44]x`), crosses 1 CPU thread at $N = 362.9$ (`364.2` for end-to-end solve time), and reaches `9.42x` (`[8.25, 10.47]x`) at $N=1600$, `16.80x` at $N=3200$, and `20.04x` at $N=6400$. End-to-end speedup plateaus at `5.15x` to `5.85x` for $N \ge 1600$ because sequential C++ CPU legalisation dominates once GPU iterations shrink.
+- H5 (no): At $N=400$ (`results/s3_ablations.json`), `gamma_fixed_small` achieves `-2.7%` (`[-5.9, 1.2]%`) at $u=0.35$ and `-9.1%` (`[-14.2, -4.7]%`) at $u=0.60$ relative to geometric $\gamma$ annealing, while `gamma_fixed_large` worsens HPWL by `+15.8%` (`[10.5, 21.6]%`) at $u=0.35$. By contrast, $\lambda$ ramping is essential: `lambda_fixed_low` degrades HPWL by `+76.4%` (`u=0.35`) and `+52.1%` (`u=0.60`), and `lambda_fixed_high` degrades it by `+251.0%` and `+151.7%`.
+- H6 (no at $u=0.35$; inconclusive at $u=0.60$): Re-wiring active nets at $N=400$ (`results/s5_structure.json`) cuts the gradient placer's relative gain over random placement from `80.4%` to `52.3%` at $u=0.35$ (ratio `0.651`, `[0.636, 0.665]`, above `0.500`) and from `64.4%` to `32.2%` at $u=0.60$ (ratio `0.500`, `[0.463, 0.530]`, straddling `0.500`).
+
+### S1: Equal wall-clock quality
+
+Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `results/s1_equal_time.json`; SA tuned on disjoint seeds `101` to `103` in `results/sa_tuning.json`: `c_t0=1.0, r_cool=2e-4, p_swap=0.1, s_scale=0.35, dec_weight=4.0`). Columns `Random` through `Grad` report legal HPWL divided by the best legal HPWL on each instance; all 350 runs (`100%`) produced strictly legal placements.
+
+| Util | N | Random | Quadratic | SA (1x) | SA (4x) | Grad | Grad vs SA (1x) | Grad time (s) | Dec viol (SA1 / Grad) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.35 | 50 | 3.422 | 1.786 | 1.130 | 1.033 | 1.131 | +0.0% ([-7.2, 10.0]%) | 0.333 | 1.8 / 0.6 (of 4) |
+| 0.35 | 100 | 4.898 | 1.764 | 1.168 | 1.000 | 1.356 | +16.1% ([-2.2, 41.8]%) | 0.341 | 3.4 / 3.2 (of 9) |
+| 0.35 | 200 | 6.537 | 1.747 | 1.111 | 1.026 | 1.397 | +25.7% ([13.6, 38.1]%) | 0.343 | 8.2 / 6.0 (of 20) |
+| 0.35 | 400 | 7.981 | 1.655 | 1.184 | 1.000 | 1.565 | +32.2% ([20.2, 45.6]%) | 0.809 | 14.0 / 17.6 (of 40) |
+| 0.35 | 800 | 11.634 | 2.287 | 1.306 | 1.000 | 2.275 | +74.2% ([55.1, 95.5]%) | 1.995 | 30.4 / 40.6 (of 79) |
+| 0.35 | 1600 | 14.065 | 3.072 | 1.093 | 1.002 | 2.991 | +173.7% ([152.9, 190.3]%) | 11.407 | 58.0 / 105.2 (of 157) |
+| 0.35 | 3200 | 13.806 | 3.967 | 1.003 | 1.021 | 3.583 | +257.1% ([240.4, 273.7]%) | 65.640 | 121.0 / 256.8 (of 317) |
+| 0.60 | 50 | 2.147 | 1.662 | 1.097 | 1.027 | 1.359 | +23.9% ([5.9, 41.6]%) | 1.028 | 1.6 / 3.2 (of 4) |
+| 0.60 | 100 | 2.996 | 1.556 | 1.054 | 1.060 | 1.240 | +17.7% ([4.1, 34.3]%) | 0.724 | 4.6 / 6.4 (of 9) |
+| 0.60 | 200 | 3.831 | 1.592 | 1.054 | 1.017 | 1.332 | +26.4% ([9.0, 46.6]%) | 0.886 | 10.8 / 12.4 (of 20) |
+| 0.60 | 400 | 4.615 | 1.547 | 1.109 | 1.000 | 1.642 | +48.0% ([28.7, 69.8]%) | 2.633 | 20.0 / 29.6 (of 40) |
+| 0.60 | 800 | 6.468 | 2.158 | 1.157 | 1.000 | 2.279 | +96.9% ([85.1, 109.8]%) | 5.261 | 39.8 / 62.0 (of 79) |
+| 0.60 | 1600 | 7.998 | 3.219 | 1.031 | 1.003 | 3.095 | +200.1% ([183.5, 215.4]%) | 19.225 | 79.8 / 137.4 (of 157) |
+| 0.60 | 3200 | 8.941 | 4.017 | 1.034 | 1.012 | 3.732 | +261.0% ([251.0, 274.1]%) | 49.179 | 166.2 / 295.0 (of 317) |
+
+![Equal wall-clock HPWL ratio](results/fig_s1_hpwl.png)
+
+![Legalised N=100 board layouts](results/fig_layout_n100.png)
+
+### S2: CPU vs GPU scaling
+
+Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u = 0.35`, `80` fixed iterations per run, `5` seeds, load average `1.26` to `1.62` in `results/s2_gpu_scaling.json`).
+
+| N | CPU iter (ms) | GPU iter (ms) | Iter speedup (95% CI) | CPU total (s) | GPU total (s) | Total speedup (95% CI) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 3.20 | 7.63 | 0.42x ([0.40, 0.44]x) | 0.258 | 0.614 | 0.42x ([0.40, 0.45]x) |
+| 100 | 3.75 | 8.34 | 0.45x ([0.41, 0.49]x) | 0.306 | 0.674 | 0.45x ([0.42, 0.49]x) |
+| 200 | 4.29 | 8.44 | 0.51x ([0.49, 0.54]x) | 0.356 | 0.687 | 0.52x ([0.49, 0.55]x) |
+| 400 | 9.30 | 8.61 | 1.08x ([1.04, 1.15]x) | 0.788 | 0.732 | 1.07x ([1.03, 1.14]x) |
+| 800 | 31.60 | 7.99 | 3.96x ([3.63, 4.43]x) | 2.703 | 0.799 | 3.38x ([3.11, 3.76]x) |
+| 1600 | 85.93 | 9.12 | 9.42x ([8.25, 10.47]x) | 7.743 | 1.502 | 5.15x ([4.73, 5.62]x) |
+| 3200 | 319.13 | 19.00 | 16.80x ([16.56, 17.00]x) | 29.051 | 4.965 | 5.85x ([5.44, 6.18]x) |
+| 6400 | 1352.26 | 67.48 | 20.04x ([19.94, 20.14]x) | 125.335 | 22.681 | 5.53x ([5.41, 5.65]x) |
+
+![CPU vs GPU scaling](results/fig_s2_scaling.png)
+
+### S3: Schedule and start ablations
+
+Measured at $N = 400$ over seeds `1` to `5` (`results/s3_ablations.json`, `1` CPU thread).
+
+| Util | Variant | Legal HPWL (mm) | vs default (95% CI) | Pre-legal overlap | Dec viol |
+|---:|---|---:|---:|---:|---:|
+| 0.35 | `annealed_ramped_centre` | 18241.5 | +0.0% (0.0%) | 0.0100 | 17.6 |
+| 0.35 | `gamma_fixed_small` | 17747.1 | -2.7% ([-5.9, 1.2]%) | 0.0098 | 14.6 |
+| 0.35 | `gamma_fixed_large` | 21116.1 | +15.8% ([10.5, 21.6]%) | 0.0102 | 15.8 |
+| 0.35 | `lambda_fixed_low` | 32178.8 | +76.4% ([62.9, 88.0]%) | 1.0014 | 37.2 |
+| 0.35 | `lambda_fixed_high` | 64034.1 | +251.0% ([234.5, 266.1]%) | 0.1568 | 30.8 |
+| 0.35 | `init_random` | 17643.3 | -3.3% ([-8.0, 1.7]%) | 0.0032 | 13.8 |
+| 0.35 | `init_quadratic` | 11824.3 | -35.2% ([-38.4, -31.8]%) | 0.0002 | 4.6 |
+| 0.60 | `annealed_ramped_centre` | 25588.2 | +0.0% (0.0%) | 0.0522 | 29.6 |
+| 0.60 | `gamma_fixed_small` | 23255.0 | -9.1% ([-14.2, -4.7]%) | 0.0433 | 25.4 |
+| 0.60 | `gamma_fixed_large` | 26089.0 | +2.0% ([-4.0, 7.8]%) | 0.0494 | 28.4 |
+| 0.60 | `lambda_fixed_low` | 38909.6 | +52.1% ([44.7, 63.0]%) | 1.3849 | 39.0 |
+| 0.60 | `lambda_fixed_high` | 64409.1 | +151.7% ([127.9, 172.1]%) | 0.2690 | 35.8 |
+| 0.60 | `init_random` | 19607.4 | -23.4% ([-28.4, -17.1]%) | 0.0226 | 28.2 |
+| 0.60 | `init_quadratic` | 13638.0 | -46.7% ([-54.0, -38.6]%) | 0.0142 | 16.0 |
+
+### S4: Constraint cost
+
+Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.6` decoupling pairs per board on average). Legal keep-out overlap area is `0.00 mm^2` in every mode.
+
+| Util | Penalties | Pre HPWL | Legal HPWL | vs none (95% CI) | Pre keep-out area (mm^2) | Pre dec viol rate | Legal dec viol rate |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0.35 | `none` | 16519.4 | 17403.2 | +0.0% (0.0%) | 232.19 | 92.9% | 93.4% |
+| 0.35 | `keepout_only` | 17640.8 | 17807.7 | +2.3% ([-1.5, 6.4]%) | 7.92 | 97.0% | 96.0% |
+| 0.35 | `decoupling_only` | 16998.9 | 18197.3 | +4.6% ([1.6, 7.2]%) | 234.41 | 17.7% | 35.9% |
+| 0.35 | `both` | 17463.7 | 18241.5 | +4.8% ([-0.5, 9.6]%) | 24.61 | 26.8% | 44.4% |
+| 0.60 | `none` | 16485.9 | 21441.0 | +0.0% (0.0%) | 156.22 | 89.4% | 91.4% |
+| 0.60 | `keepout_only` | 17641.5 | 21932.6 | +2.3% ([-6.3, 11.4]%) | 22.98 | 95.0% | 90.4% |
+| 0.60 | `decoupling_only` | 17420.8 | 24542.0 | +14.5% ([11.8, 17.3]%) | 164.75 | 38.4% | 73.7% |
+| 0.60 | `both` | 18279.0 | 25588.2 | +19.3% ([9.9, 29.4]%) | 49.67 | 41.4% | 74.8% |
+
+### S5: Shuffled connectivity control
+
+Measured at $N = 400$ over seeds `1` to `5` (`results/s5_structure.json`).
+
+| Util | Structured gain vs random | Shuffled gain vs random | Shuffled / structured gain ratio (95% CI) |
+|---:|---:|---:|---:|
+| 0.35 | 80.4% ([79.5, 81.1]%) | 52.3% ([51.2, 53.3]%) | 0.651 ([0.636, 0.665]) |
+| 0.60 | 64.4% ([60.2, 67.3]%) | 32.2% ([29.8, 34.1]%) | 0.500 ([0.463, 0.530]) |
 
 ## What is in the repo
 
@@ -23,10 +117,11 @@ Study runs (`results/*.json`) and plots will be added in subsequent commits once
 - `src/diffplace/generator.py`: deterministic mixed-footprint board generator (`make_board`) with functional blocks, perimeter connectors, mounting holes, keep-outs, decoupling pairs, and degree-preserving netlist shuffling (`shuffle_connectivity`).
 - `src/diffplace/wirelength.py`: smooth weighted-average wirelength implemented with `scatter_reduce_` and `index_add_` without Python net loops.
 - `src/diffplace/objectives.py`: upper-triangular chunked overlap penalty and exact inflated overlap area, board margin penalty, keep-out penalty, and decoupling distance penalty.
-- `src/diffplace/legaliser_py.py` and `cpp/diffplace_core.cpp`: largest-first spatial grid-hash spiral legaliser in pure Python and C++17 (`ctypes` wrapper in `src/diffplace/_cpp.py`), plus single-threaded C++17 simulated annealing (`src/diffplace/sa.py`).
+- `src/diffplace/legaliser_py.py` and `cpp/diffplace_core.cpp`: largest-first spatial grid-hash spiral legaliser with quadrant macro fallback in pure Python and C++17 (`ctypes` wrapper in `src/diffplace/_cpp.py`), plus single-threaded C++17 simulated annealing (`src/diffplace/sa.py`).
 - `src/diffplace/baselines.py` and `src/diffplace/placer.py`: sparse clique-model quadratic placement, random legalised placement, and the PyTorch Adam gradient placer.
 - `src/diffplace/stats.py` and `src/diffplace/studies.py`: paired sum-ratio bootstrap intervals and runners for SA validation tuning and studies S1 to S5.
-- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, and `report.py`.
+- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: `34` caught, `0` survived).
+- `tests/`: `37` unit, property, C++/Python parity, and schema tests executed in CI (`make CXX=g++`, `ruff check .`, `ruff format --check .`, `pytest -q` on Python 3.11 and 3.12; `mutants.py` is an offline check and does not run in CI).
 
 ## Reproduce
 
@@ -38,14 +133,16 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Tune SA on disjoint validation seeds (`101, 102, 103`) and run the single-thread CPU studies at $N = 400$:
+Tune SA on disjoint validation seeds (`101, 102, 103`), run the single-thread CPU studies (`S1`, `S3`, `S4`, `S5`), and evaluate the offline fault suite:
 
 ```bash
 OMP_NUM_THREADS=1 python3 scripts/tune_sa.py
 OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only cpu_ablations
+OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only s1
+python3 scripts/mutants.py
 ```
 
-On a machine with a CUDA GPU, run the scaling benchmark S2 and full equal-time study S1, then render figures and Markdown tables:
+On a machine with a CUDA GPU (or a Colab GPU runtime), run `S2` and `S1` via `scripts/gpu_phase.sh`, then render figures and Markdown tables:
 
 ```bash
 bash scripts/gpu_phase.sh
