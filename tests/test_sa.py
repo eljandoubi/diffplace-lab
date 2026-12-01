@@ -52,3 +52,14 @@ def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
     r_timed = run_simulated_annealing(board, seed=78, budget_sec=0.08)
     assert r_timed["total_moves"] >= 1000
     assert check_legality(board, r_timed["x"], r_timed["y"])["legal"] is True
+
+    # Pure shift moves (p_swap=0.0) must also lower HPWL substantially on their own.
+    r_shift = run_simulated_annealing(
+        board,
+        seed=79,
+        budget_sec=0.0,
+        max_moves=15000,
+        params=SAParams(c_t0=1.2, r_cool=3e-4, p_swap=0.0, s_scale=0.25),
+        use_decoupling=False,
+    )
+    assert r_shift["best_hpwl"] < 0.85 * r_shift["initial_hpwl"]

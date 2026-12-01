@@ -93,11 +93,22 @@ def test_boundary_keepout_and_decoupling_gradient_signs() -> None:
     ymin = torch.tensor([1.0, 1.0], dtype=torch.float64)
     ymax = torch.tensor([9.0, 9.0], dtype=torch.float64)
     bp = boundary_penalty(x, y, xmin, xmax, ymin, ymax)
+    # Violations: 0.8 -> 0.8 + 0.32 = 1.12; 0.9 -> 0.9 + 0.405 = 1.305 -> sum 2.425.
+    assert bp.item() == pytest.approx(2.425, abs=1e-12)
     bp.backward()
     assert x.grad is not None and y.grad is not None
     assert x.grad[0].item() < 0.0  # pushes x[0] right toward xmin
     assert x.grad[1].item() > 0.0  # pushes x[1] left toward xmax
     assert torch.all(y.grad == 0.0)
+    bp_inside = boundary_penalty(
+        torch.tensor([5.0, 10.0], dtype=torch.float64),
+        y.detach(),
+        xmin,
+        xmax,
+        ymin,
+        ymax,
+    )
+    assert bp_inside.item() == 0.0
 
     # Keep-out at (10, 10) size (4, 4); comp at (11, 10) size (2, 2) -> push +x.
     xk = torch.tensor([11.0], dtype=torch.float64, requires_grad=True)
