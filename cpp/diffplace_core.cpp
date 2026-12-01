@@ -114,7 +114,7 @@ struct GridHash {
     }
 };
 
-bool legalise_impl(
+bool legalise_single_pass(
     int n, double bw, double bh, double clearance, double margin,
     const double* w, const double* h, const uint8_t* fixed,
     const double* x0, const double* y0,
@@ -246,6 +246,75 @@ bool legalise_impl(
         grid.insert(i, best_cx, best_cy, wi, hi);
     }
     return all_ok;
+}
+
+bool legalise_impl(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    const double* tx, const double* ty,
+    int n_ko, const double* ko_xywh,
+    double* out_x, double* out_y
+) {
+    if (legalise_single_pass(
+            n, bw, bh, clearance, margin, w, h, fixed, x0, y0, tx, ty, n_ko, ko_xywh, out_x, out_y
+        )) {
+        return true;
+    }
+
+    static const double kAnchors[12][2] = {
+        {0.25, 0.25}, {0.75, 0.75}, {0.75, 0.25}, {0.25, 0.75},
+        {0.18, 0.50}, {0.82, 0.50}, {0.50, 0.18}, {0.50, 0.82},
+        {0.0, 0.0}, {1.0, 1.0}, {1.0, 0.0}, {0.0, 1.0}
+    };
+    std::vector<int> ordered;
+    for (int i = 0; i < n; ++i) {
+        if (!fixed[i]) {
+            ordered.push_back(i);
+        }
+    }
+    std::sort(ordered.begin(), ordered.end(), [&](int a, int b) {
+        double aa = w[a] * h[a];
+        double ab = w[b] * h[b];
+        return aa != ab ? aa > ab : a < b;
+    });
+    if (ordered.empty()) {
+        return false;
+    }
+
+    std::vector<double> alt_x(static_cast<size_t>(n));
+    std::vector<double> alt_y(static_cast<size_t>(n));
+    std::vector<double> cand_x(static_cast<size_t>(n));
+    std::vector<double> cand_y(static_cast<size_t>(n));
+
+    for (int attempt = 0; attempt < 16; ++attempt) {
+        for (int i = 0; i < n; ++i) {
+            alt_x[static_cast<size_t>(i)] = tx[i];
+            alt_y[static_cast<size_t>(i)] = ty[i];
+        }
+        size_t k_top = std::min(ordered.size(), static_cast<size_t>(2 + (attempt / 2)));
+        for (size_t k = 0; k < k_top; ++k) {
+            int cid = ordered[k];
+            const double* anc = kAnchors[(static_cast<size_t>(attempt) + k) % 12];
+            double xmin = margin + 0.5 * w[cid];
+            double xmax = std::max(xmin, bw - margin - 0.5 * w[cid]);
+            double ymin = margin + 0.5 * h[cid];
+            double ymax = std::max(ymin, bh - margin - 0.5 * h[cid]);
+            alt_x[static_cast<size_t>(cid)] = xmin + anc[0] * (xmax - xmin);
+            alt_y[static_cast<size_t>(cid)] = ymin + anc[1] * (ymax - ymin);
+        }
+        if (legalise_single_pass(
+                n, bw, bh, clearance, margin, w, h, fixed, x0, y0,
+                alt_x.data(), alt_y.data(), n_ko, ko_xywh, cand_x.data(), cand_y.data()
+            )) {
+            for (int i = 0; i < n; ++i) {
+                out_x[i] = cand_x[static_cast<size_t>(i)];
+                out_y[i] = cand_y[static_cast<size_t>(i)];
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 double compute_net_span(

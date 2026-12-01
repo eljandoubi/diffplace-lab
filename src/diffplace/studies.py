@@ -279,6 +279,11 @@ def run_study_s1(
                     "instances": instances_out,
                 }
             )
+            print(
+                f"[S1] completed util={util:.2f} N={n}: "
+                f"grad_vs_sa1={vs_sa1['pct_change']:+.1f}%",
+                flush=True,
+            )
 
     result = {
         "study": "s1_equal_time",
@@ -386,6 +391,10 @@ def run_study_s2(
                     else [0.0, 0.0, 0.0]
                 ),
             }
+        )
+        print(
+            f"[S2] completed N={n}: iter_speedup={it_sp['ratio']:.2f}x",
+            flush=True,
         )
 
     return {

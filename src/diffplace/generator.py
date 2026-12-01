@@ -325,6 +325,50 @@ def make_board(
                     if placed:
                         break
 
+    # On small boards (n<=65), keep slots clear for large packages before keep-outs.
+    macro_slots: list[tuple[float, float, float, float]] = []
+    if n <= 65:
+        big_mov = sorted(
+            [c for c in components if not c.fixed and c.width >= 9.0],
+            key=lambda c: (-c.width * c.height, c.comp_id),
+        )
+        for bm in big_mov:
+            placed_slot = False
+            for uy in np.linspace(0.0, 1.0, 11):
+                for ux in np.linspace(0.0, 1.0, 11):
+                    sx = (edge_margin + 0.5 * bm.width) + float(ux) * max(
+                        0.0, board_w - 2.0 * edge_margin - bm.width
+                    )
+                    sy = (edge_margin + 0.5 * bm.height) + float(uy) * max(
+                        0.0, board_h - 2.0 * edge_margin - bm.height
+                    )
+                    bad_fix = any(
+                        _rects_overlap(
+                            sx,
+                            sy,
+                            bm.width,
+                            bm.height,
+                            pf.x,
+                            pf.y,
+                            pf.width,
+                            pf.height,
+                            clearance + 0.1,
+                        )
+                        for pf in placed_fixed
+                    )
+                    bad_prev = any(
+                        _rects_overlap(
+                            sx, sy, bm.width, bm.height, px, py, pw, ph, clearance + 0.1
+                        )
+                        for px, py, pw, ph in macro_slots
+                    )
+                    if not bad_fix and not bad_prev:
+                        macro_slots.append((sx, sy, bm.width, bm.height))
+                        placed_slot = True
+                        break
+                if placed_slot:
+                    break
+
     # Place 3 interior keep-out rectangles totalling ~keepout_frac of board area.
     keepouts: list[KeepOut] = []
     if keepout_frac > 0.0:
@@ -351,7 +395,11 @@ def make_board(
                     _rects_overlap(kx, ky, kw, kh, ko.x, ko.y, ko.width, ko.height, 0.5)
                     for ko in keepouts
                 )
-                if not clash_fixed and not clash_ko:
+                clash_macro = any(
+                    _rects_overlap(kx, ky, kw, kh, sx, sy, sw, sh, 0.2)
+                    for sx, sy, sw, sh in macro_slots
+                )
+                if not clash_fixed and not clash_ko and not clash_macro:
                     keepouts.append(KeepOut(x=kx, y=ky, width=kw, height=kh))
                     break
 

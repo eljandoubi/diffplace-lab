@@ -8,14 +8,27 @@ import numpy as np
 
 from diffplace.board import Board
 
+_ANCHORS: tuple[tuple[float, float], ...] = (
+    (0.25, 0.25),
+    (0.75, 0.75),
+    (0.75, 0.25),
+    (0.25, 0.75),
+    (0.18, 0.50),
+    (0.82, 0.50),
+    (0.50, 0.18),
+    (0.50, 0.82),
+    (0.0, 0.0),
+    (1.0, 1.0),
+    (1.0, 0.0),
+    (0.0, 1.0),
+)
 
-def legalise_python(
-    board: Board, x_in: np.ndarray, y_in: np.ndarray
+
+def _legalise_single_pass(
+    board: Board, tx: np.ndarray, ty: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray, bool]:
-    """Place components largest-first at nearest feasible spiral-search positions."""
+    """Run one largest-first spiral-search legalisation pass."""
     n = len(board.components)
-    tx = np.asarray(x_in, dtype=np.float64)
-    ty = np.asarray(y_in, dtype=np.float64)
     out_x = np.zeros(n, dtype=np.float64)
     out_y = np.zeros(n, dtype=np.float64)
     if n == 0:
@@ -172,3 +185,44 @@ def legalise_python(
         _insert(i, best_cx, best_cy)
 
     return out_x, out_y, all_ok
+
+
+def legalise_python(
+    board: Board, x_in: np.ndarray, y_in: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Place components largest-first with quadrant fallback on tight boards."""
+    tx = np.asarray(x_in, dtype=np.float64)
+    ty = np.asarray(y_in, dtype=np.float64)
+    out_x, out_y, ok = _legalise_single_pass(board, tx, ty)
+    if ok:
+        return out_x, out_y, True
+
+    w, h, fixed, _, _ = board.component_arrays()
+    margin = float(board.edge_margin)
+    bw = float(board.width)
+    bh = float(board.height)
+    ordered = sorted(
+        [i for i in range(len(board.components)) if not fixed[i]],
+        key=lambda idx: (-w[idx] * h[idx], idx),
+    )
+    if not ordered:
+        return out_x, out_y, ok
+
+    for attempt in range(16):
+        alt_x = tx.copy()
+        alt_y = ty.copy()
+        k_top = min(len(ordered), 2 + (attempt // 2))
+        for k in range(k_top):
+            cid = ordered[k]
+            ux, uy = _ANCHORS[(attempt + k) % len(_ANCHORS)]
+            xmin = margin + 0.5 * float(w[cid])
+            xmax = max(xmin, bw - margin - 0.5 * float(w[cid]))
+            ymin = margin + 0.5 * float(h[cid])
+            ymax = max(ymin, bh - margin - 0.5 * float(h[cid]))
+            alt_x[cid] = xmin + ux * (xmax - xmin)
+            alt_y[cid] = ymin + uy * (ymax - ymin)
+        cand_x, cand_y, cand_ok = _legalise_single_pass(board, alt_x, alt_y)
+        if cand_ok:
+            return cand_x, cand_y, True
+
+    return out_x, out_y, False

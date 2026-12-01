@@ -60,6 +60,7 @@ def main() -> None:
         type=str,
         default="50,100,200,400,800,1600,3200,6400",
     )
+    parser.add_argument("--s2-iters", type=int, default=80)
     parser.add_argument("--seeds", type=str, default="1,2,3,4,5")
     parser.add_argument(
         "--results-dir",
@@ -98,7 +99,11 @@ def main() -> None:
         if not torch.cuda.is_available():
             raise SystemExit("CUDA is required for study S2.")
         s2_out = run_study_s2(
-            sizes=s2_sizes, seeds=seeds, utilisation=0.35, gpu_device="cuda"
+            sizes=s2_sizes,
+            seeds=seeds,
+            utilisation=0.35,
+            fixed_iters=args.s2_iters,
+            gpu_device="cuda",
         )
         _write_json(res_dir / "s2_gpu_scaling.json", s2_out)
 

@@ -57,3 +57,18 @@ def test_cpp_legaliser_large_board_high_utilisation() -> None:
     assert rep["keepout_overlap_area"] == 0.0
     assert rep["boundary_violation"] == 0.0
     assert rep["fixed_moved"] == 0.0
+
+
+def test_dense_small_boards_macro_fallback_parity_and_legality() -> None:
+    for seed in range(1, 16):
+        board = make_board(seed=seed, n=50, utilisation=0.60)
+        tx = np.full(50, 0.5 * board.width)
+        ty = np.full(50, 0.5 * board.height)
+        px, py, p_ok = legalise_python(board, tx, ty)
+        cx, cy, c_ok = legalise_cpp(board, tx, ty)
+        assert p_ok is True and c_ok is True
+        assert check_legality(board, cx, cy)["legal"] is True
+        assert check_legality(board, px, py)["legal"] is True
+        assert compute_hpwl(board, cx, cy) == pytest.approx(
+            compute_hpwl(board, px, py), rel=1e-6
+        )
