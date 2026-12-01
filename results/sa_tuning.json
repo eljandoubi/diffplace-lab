@@ -1,0 +1,133 @@
+{
+  "study": "sa_tuning",
+  "val_seeds": [
+    101,
+    102,
+    103
+  ],
+  "val_sizes": [
+    100,
+    400
+  ],
+  "utilisations": [
+    0.35,
+    0.6
+  ],
+  "best_params": {
+    "c_t0": 1.0,
+    "r_cool": 0.0002,
+    "p_swap": 0.1,
+    "s_scale": 0.35,
+    "dec_weight": 4.0
+  },
+  "best_val_score": 0.78434,
+  "candidates": [
+    {
+      "params": {
+        "c_t0": 0.8,
+        "r_cool": 0.001,
+        "p_swap": 0.15,
+        "s_scale": 0.2,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.80829,
+      "mean_decoupling_viol_rate": 0.47135,
+      "val_score": 0.83186
+    },
+    {
+      "params": {
+        "c_t0": 1.2,
+        "r_cool": 0.0005,
+        "p_swap": 0.2,
+        "s_scale": 0.25,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.77722,
+      "mean_decoupling_viol_rate": 0.44728,
+      "val_score": 0.79958
+    },
+    {
+      "params": {
+        "c_t0": 1.5,
+        "r_cool": 0.0003,
+        "p_swap": 0.2,
+        "s_scale": 0.25,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.78698,
+      "mean_decoupling_viol_rate": 0.50429,
+      "val_score": 0.8122
+    },
+    {
+      "params": {
+        "c_t0": 1.5,
+        "r_cool": 0.0001,
+        "p_swap": 0.25,
+        "s_scale": 0.3,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.78344,
+      "mean_decoupling_viol_rate": 0.52117,
+      "val_score": 0.8095
+    },
+    {
+      "params": {
+        "c_t0": 2.0,
+        "r_cool": 0.0003,
+        "p_swap": 0.3,
+        "s_scale": 0.25,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.76918,
+      "mean_decoupling_viol_rate": 0.49023,
+      "val_score": 0.7937
+    },
+    {
+      "params": {
+        "c_t0": 1.0,
+        "r_cool": 0.0002,
+        "p_swap": 0.1,
+        "s_scale": 0.35,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.76201,
+      "mean_decoupling_viol_rate": 0.44664,
+      "val_score": 0.78434
+    },
+    {
+      "params": {
+        "c_t0": 1.8,
+        "r_cool": 0.0005,
+        "p_swap": 0.2,
+        "s_scale": 0.18,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.79366,
+      "mean_decoupling_viol_rate": 0.46047,
+      "val_score": 0.81669
+    },
+    {
+      "params": {
+        "c_t0": 1.2,
+        "r_cool": 0.0002,
+        "p_swap": 0.25,
+        "s_scale": 0.22,
+        "dec_weight": 4.0
+      },
+      "mean_hpwl_over_grad": 0.81223,
+      "mean_decoupling_viol_rate": 0.52193,
+      "val_score": 0.83832
+    }
+  ],
+  "meta": {
+    "os_arch": "Linux-x86_64",
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torch_num_threads": 1,
+    "loadavg_1_5_15": [
+      1.26,
+      0.85,
+      0.46
+    ]
+  }
+}
