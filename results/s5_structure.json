@@ -1,0 +1,63 @@
+{
+  "study": "s5_structure",
+  "n": 400,
+  "utilisations": [
+    0.35,
+    0.6
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_iters": 260,
+  "meta": {
+    "os_arch": "Darwin-arm64",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "torch_num_threads": 1,
+    "loadavg_1_5_15": [
+      54.63,
+      51.01,
+      44.84
+    ]
+  },
+  "cells": [
+    {
+      "n": 400,
+      "utilisation": 0.35,
+      "structured_random_hpwl": 93036.69,
+      "structured_grad_hpwl": 18241.51,
+      "structured_gain_pct": 80.39,
+      "structured_gain_lo": 79.52,
+      "structured_gain_hi": 81.13,
+      "shuffled_random_hpwl": 93723.48,
+      "shuffled_grad_hpwl": 44686.27,
+      "shuffled_gain_pct": 52.32,
+      "shuffled_gain_lo": 51.23,
+      "shuffled_gain_hi": 53.32,
+      "shuffled_over_structured_gain_ratio": 0.6506,
+      "gain_ratio_lo": 0.6361,
+      "gain_ratio_hi": 0.6649
+    },
+    {
+      "n": 400,
+      "utilisation": 0.6,
+      "structured_random_hpwl": 71927.36,
+      "structured_grad_hpwl": 25588.24,
+      "structured_gain_pct": 64.42,
+      "structured_gain_lo": 60.23,
+      "structured_gain_hi": 67.32,
+      "shuffled_random_hpwl": 72248.54,
+      "shuffled_grad_hpwl": 48968.01,
+      "shuffled_gain_pct": 32.22,
+      "shuffled_gain_lo": 29.83,
+      "shuffled_gain_hi": 34.15,
+      "shuffled_over_structured_gain_ratio": 0.5,
+      "gain_ratio_lo": 0.4633,
+      "gain_ratio_hi": 0.5297
+    }
+  ]
+}

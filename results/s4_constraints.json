@@ -1,0 +1,185 @@
+{
+  "study": "s4_constraints",
+  "n": 400,
+  "utilisations": [
+    0.35,
+    0.6
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_iters": 260,
+  "meta": {
+    "os_arch": "Darwin-arm64",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "torch_num_threads": 1,
+    "loadavg_1_5_15": [
+      56.17,
+      50.65,
+      44.39
+    ]
+  },
+  "cells": [
+    {
+      "n": 400,
+      "utilisation": 0.35,
+      "modes": [
+        {
+          "mode": "none",
+          "use_keepout": false,
+          "use_decoupling": false,
+          "mean_pre_hpwl": 16519.37,
+          "mean_post_hpwl": 17403.19,
+          "pre_keepout_overlap_area": 232.1885,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.9293,
+          "post_decoupling_viol_rate": 0.9343,
+          "mean_pre_decoupling_violations": 36.8,
+          "mean_post_decoupling_violations": 37.0,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 0.0,
+          "post_hpwl_vs_none_lo": 0.0,
+          "post_hpwl_vs_none_hi": 0.0
+        },
+        {
+          "mode": "keepout_only",
+          "use_keepout": true,
+          "use_decoupling": false,
+          "mean_pre_hpwl": 17640.83,
+          "mean_post_hpwl": 17807.68,
+          "pre_keepout_overlap_area": 7.9213,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.9697,
+          "post_decoupling_viol_rate": 0.9596,
+          "mean_pre_decoupling_violations": 38.4,
+          "mean_post_decoupling_violations": 38.0,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 2.324,
+          "post_hpwl_vs_none_lo": -1.518,
+          "post_hpwl_vs_none_hi": 6.413
+        },
+        {
+          "mode": "decoupling_only",
+          "use_keepout": false,
+          "use_decoupling": true,
+          "mean_pre_hpwl": 16998.88,
+          "mean_post_hpwl": 18197.28,
+          "pre_keepout_overlap_area": 234.4104,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.1768,
+          "post_decoupling_viol_rate": 0.3586,
+          "mean_pre_decoupling_violations": 7.0,
+          "mean_post_decoupling_violations": 14.2,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 4.563,
+          "post_hpwl_vs_none_lo": 1.574,
+          "post_hpwl_vs_none_hi": 7.183
+        },
+        {
+          "mode": "both",
+          "use_keepout": true,
+          "use_decoupling": true,
+          "mean_pre_hpwl": 17463.66,
+          "mean_post_hpwl": 18241.51,
+          "pre_keepout_overlap_area": 24.6052,
+          "pre_keepout_viol_inst_rate": 0.8,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.2677,
+          "post_decoupling_viol_rate": 0.4444,
+          "mean_pre_decoupling_violations": 10.6,
+          "mean_post_decoupling_violations": 17.6,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 4.817,
+          "post_hpwl_vs_none_lo": -0.527,
+          "post_hpwl_vs_none_hi": 9.639
+        }
+      ]
+    },
+    {
+      "n": 400,
+      "utilisation": 0.6,
+      "modes": [
+        {
+          "mode": "none",
+          "use_keepout": false,
+          "use_decoupling": false,
+          "mean_pre_hpwl": 16485.93,
+          "mean_post_hpwl": 21441.0,
+          "pre_keepout_overlap_area": 156.2187,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.8939,
+          "post_decoupling_viol_rate": 0.9141,
+          "mean_pre_decoupling_violations": 35.4,
+          "mean_post_decoupling_violations": 36.2,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 0.0,
+          "post_hpwl_vs_none_lo": 0.0,
+          "post_hpwl_vs_none_hi": 0.0
+        },
+        {
+          "mode": "keepout_only",
+          "use_keepout": true,
+          "use_decoupling": false,
+          "mean_pre_hpwl": 17641.46,
+          "mean_post_hpwl": 21932.61,
+          "pre_keepout_overlap_area": 22.9838,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.9495,
+          "post_decoupling_viol_rate": 0.904,
+          "mean_pre_decoupling_violations": 37.6,
+          "mean_post_decoupling_violations": 35.8,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 2.293,
+          "post_hpwl_vs_none_lo": -6.283,
+          "post_hpwl_vs_none_hi": 11.405
+        },
+        {
+          "mode": "decoupling_only",
+          "use_keepout": false,
+          "use_decoupling": true,
+          "mean_pre_hpwl": 17420.83,
+          "mean_post_hpwl": 24541.98,
+          "pre_keepout_overlap_area": 164.7504,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.3838,
+          "post_decoupling_viol_rate": 0.7374,
+          "mean_pre_decoupling_violations": 15.2,
+          "mean_post_decoupling_violations": 29.2,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 14.463,
+          "post_hpwl_vs_none_lo": 11.789,
+          "post_hpwl_vs_none_hi": 17.304
+        },
+        {
+          "mode": "both",
+          "use_keepout": true,
+          "use_decoupling": true,
+          "mean_pre_hpwl": 18279.01,
+          "mean_post_hpwl": 25588.24,
+          "pre_keepout_overlap_area": 49.6673,
+          "pre_keepout_viol_inst_rate": 1.0,
+          "post_keepout_overlap_area": 0.0,
+          "pre_decoupling_viol_rate": 0.4141,
+          "post_decoupling_viol_rate": 0.7475,
+          "mean_pre_decoupling_violations": 16.4,
+          "mean_post_decoupling_violations": 29.6,
+          "mean_decoupling_total": 39.6,
+          "post_hpwl_vs_none_pct": 19.343,
+          "post_hpwl_vs_none_lo": 9.867,
+          "post_hpwl_vs_none_hi": 29.41
+        }
+      ]
+    }
+  ]
+}
