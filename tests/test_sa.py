@@ -1,0 +1,54 @@
+"""Tests for C++ simulated annealing legality, best-state tracking, and determinism."""
+
+import numpy as np
+import pytest
+
+from diffplace.board import check_legality, compute_hpwl
+from diffplace.generator import make_board
+from diffplace.sa import SAParams, run_simulated_annealing
+
+
+@pytest.mark.parametrize("n,util", [(40, 0.35), (60, 0.60)])
+def test_sa_legality_improvement_and_best_tracking(n: int, util: float) -> None:
+    board = make_board(seed=15, n=n, utilisation=util)
+    res = run_simulated_annealing(
+        board,
+        seed=99,
+        budget_sec=0.0,
+        max_moves=25000,
+        params=SAParams(
+            c_t0=1.5, r_cool=3e-4, p_swap=0.2, s_scale=0.25, dec_weight=0.0
+        ),
+        use_decoupling=False,
+    )
+    assert res["legal_ok"] is True
+    assert res["total_moves"] == 25000
+    assert res["accepted_moves"] > 0
+
+    rep = check_legality(board, res["x"], res["y"])
+    assert rep["legal"] is True
+    assert rep["component_overlap_area"] == 0.0
+    assert rep["keepout_overlap_area"] == 0.0
+    assert rep["boundary_violation"] == 0.0
+    assert rep["fixed_moved"] == 0.0
+
+    # Incremental wirelength in C++ must match exact Python HPWL and beat random start.
+    exact = compute_hpwl(board, res["x"], res["y"])
+    assert res["best_hpwl"] == pytest.approx(exact, rel=1e-10)
+    assert res["best_hpwl"] <= res["initial_hpwl"] + 1e-9
+    assert res["best_hpwl"] <= res["final_hpwl"] + 1e-9
+    assert res["best_hpwl"] < 0.85 * res["initial_hpwl"]
+
+
+def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
+    board = make_board(seed=18, n=50, utilisation=0.35)
+    r1 = run_simulated_annealing(board, seed=77, budget_sec=0.0, max_moves=8000)
+    r2 = run_simulated_annealing(board, seed=77, budget_sec=0.0, max_moves=8000)
+    assert np.allclose(r1["x"], r2["x"], rtol=0.0, atol=0.0)
+    assert np.allclose(r1["y"], r2["y"], rtol=0.0, atol=0.0)
+    assert r1["best_hpwl"] == r2["best_hpwl"]
+
+    # Wall-clock budget check every 1000 moves stops cleanly and returns a legal board.
+    r_timed = run_simulated_annealing(board, seed=78, budget_sec=0.08)
+    assert r_timed["total_moves"] >= 1000
+    assert check_legality(board, r_timed["x"], r_timed["y"])["legal"] is True

@@ -57,6 +57,7 @@ def get_cpp_lib() -> ctypes.CDLL:
 
         dbl_p = ctypes.POINTER(ctypes.c_double)
         u8_p = ctypes.POINTER(ctypes.c_uint8)
+        i32_p = ctypes.POINTER(ctypes.c_int32)
         lib.diffplace_legalise.argtypes = [
             ctypes.c_int,
             ctypes.c_double,
@@ -76,6 +77,44 @@ def get_cpp_lib() -> ctypes.CDLL:
             dbl_p,
         ]
         lib.diffplace_legalise.restype = ctypes.c_int
+
+        lib.diffplace_anneal.argtypes = [
+            ctypes.c_int,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            dbl_p,
+            dbl_p,
+            u8_p,
+            dbl_p,
+            dbl_p,
+            ctypes.c_int,
+            dbl_p,
+            ctypes.c_int,
+            i32_p,
+            i32_p,
+            dbl_p,
+            dbl_p,
+            ctypes.c_int,
+            i32_p,
+            i32_p,
+            dbl_p,
+            dbl_p,
+            dbl_p,
+            ctypes.c_double,
+            ctypes.c_uint64,
+            ctypes.c_double,
+            ctypes.c_int64,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            dbl_p,
+            dbl_p,
+            dbl_p,
+        ]
+        lib.diffplace_anneal.restype = ctypes.c_int
         _LIB_CACHE = lib
         _LIB_MTIME = cur_mtime
     return _LIB_CACHE

@@ -1,7 +1,9 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <random>
 #include <vector>
 
 namespace {
@@ -246,6 +248,473 @@ bool legalise_impl(
     return all_ok;
 }
 
+double compute_net_span(
+    int e,
+    const int32_t* net_offsets,
+    const int32_t* pin_comp,
+    const double* pin_dx,
+    const double* pin_dy,
+    const double* xs,
+    const double* ys
+) {
+    int p0 = net_offsets[e];
+    int p1 = net_offsets[e + 1];
+    if (p1 - p0 < 2) {
+        return 0.0;
+    }
+    int c_first = pin_comp[p0];
+    double xmin = xs[c_first] + pin_dx[p0];
+    double xmax = xmin;
+    double ymin = ys[c_first] + pin_dy[p0];
+    double ymax = ymin;
+    for (int p = p0 + 1; p < p1; ++p) {
+        int cid = pin_comp[p];
+        double px = xs[cid] + pin_dx[p];
+        double py = ys[cid] + pin_dy[p];
+        if (px < xmin) xmin = px;
+        if (px > xmax) xmax = px;
+        if (py < ymin) ymin = py;
+        if (py > ymax) ymax = py;
+    }
+    return (xmax - xmin) + (ymax - ymin);
+}
+
+double compute_dec_cost(
+    int r,
+    const int32_t* dec_cap,
+    const int32_t* dec_ic,
+    const double* dec_dx,
+    const double* dec_dy,
+    const double* dec_dmax,
+    double dec_weight,
+    const double* xs,
+    const double* ys
+) {
+    if (dec_weight <= 0.0) {
+        return 0.0;
+    }
+    int cap = dec_cap[r];
+    int ic = dec_ic[r];
+    double dx = xs[cap] - (xs[ic] + dec_dx[r]);
+    double dy = ys[cap] - (ys[ic] + dec_dy[r]);
+    double dist = std::hypot(dx, dy);
+    return dec_weight * std::max(0.0, dist - dec_dmax[r]);
+}
+
+bool anneal_impl(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    int n_ko, const double* ko_xywh,
+    int n_nets, const int32_t* net_offsets, const int32_t* pin_comp,
+    const double* pin_dx, const double* pin_dy,
+    int n_dec, const int32_t* dec_cap, const int32_t* dec_ic,
+    const double* dec_dx, const double* dec_dy, const double* dec_dmax,
+    double dec_weight,
+    uint64_t seed, double budget_sec, int64_t max_moves,
+    double c_t0, double r_cool, double p_swap, double s_scale,
+    double* out_x, double* out_y, double* stats_out
+) {
+    auto t_start = std::chrono::steady_clock::now();
+    std::mt19937_64 rng(seed);
+    std::uniform_real_distribution<double> u01(0.0, 1.0);
+    std::uniform_real_distribution<double> usym(-1.0, 1.0);
+
+    std::vector<double> rand_tx(static_cast<size_t>(n), 0.0);
+    std::vector<double> rand_ty(static_cast<size_t>(n), 0.0);
+    std::vector<int> movable;
+    movable.reserve(static_cast<size_t>(n));
+    for (int i = 0; i < n; ++i) {
+        if (fixed[i]) {
+            rand_tx[static_cast<size_t>(i)] = x0[i];
+            rand_ty[static_cast<size_t>(i)] = y0[i];
+        } else {
+            double xmin = margin + 0.5 * w[i];
+            double xmax = bw - margin - 0.5 * w[i];
+            double ymin = margin + 0.5 * h[i];
+            double ymax = bh - margin - 0.5 * h[i];
+            rand_tx[static_cast<size_t>(i)] = xmin + u01(rng) * std::max(0.0, xmax - xmin);
+            rand_ty[static_cast<size_t>(i)] = ymin + u01(rng) * std::max(0.0, ymax - ymin);
+            movable.push_back(i);
+        }
+    }
+
+    std::vector<double> cur_x(static_cast<size_t>(n), 0.0);
+    std::vector<double> cur_y(static_cast<size_t>(n), 0.0);
+    bool legal_ok = legalise_impl(
+        n, bw, bh, clearance, margin,
+        w, h, fixed, x0, y0,
+        rand_tx.data(), rand_ty.data(),
+        n_ko, ko_xywh,
+        cur_x.data(), cur_y.data()
+    );
+
+    const double eps = 1e-6;
+    GridHash grid(bw, bh, clearance, margin, eps);
+    for (int i = 0; i < n; ++i) {
+        grid.insert(i, cur_x[static_cast<size_t>(i)], cur_y[static_cast<size_t>(i)], w[i], h[i]);
+    }
+
+    std::vector<std::vector<int>> comp_nets(static_cast<size_t>(n));
+    std::vector<double> cur_net_span(static_cast<size_t>(n_nets), 0.0);
+    double cur_hpwl = 0.0;
+    for (int e = 0; e < n_nets; ++e) {
+        double sp = compute_net_span(
+            e, net_offsets, pin_comp, pin_dx, pin_dy, cur_x.data(), cur_y.data()
+        );
+        cur_net_span[static_cast<size_t>(e)] = sp;
+        cur_hpwl += sp;
+        for (int p = net_offsets[e]; p < net_offsets[e + 1]; ++p) {
+            comp_nets[static_cast<size_t>(pin_comp[p])].push_back(e);
+        }
+    }
+
+    std::vector<std::vector<int>> comp_decs(static_cast<size_t>(n));
+    std::vector<double> cur_dec_cost(static_cast<size_t>(n_dec), 0.0);
+    double cur_dec_total = 0.0;
+    for (int r = 0; r < n_dec; ++r) {
+        double dc = compute_dec_cost(
+            r, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight, cur_x.data(), cur_y.data()
+        );
+        cur_dec_cost[static_cast<size_t>(r)] = dc;
+        cur_dec_total += dc;
+        comp_decs[static_cast<size_t>(dec_cap[r])].push_back(r);
+        if (dec_ic[r] != dec_cap[r]) {
+            comp_decs[static_cast<size_t>(dec_ic[r])].push_back(r);
+        }
+    }
+
+    double initial_hpwl = cur_hpwl;
+    double cur_energy = cur_hpwl + cur_dec_total;
+    double best_energy = cur_energy;
+    double best_hpwl = cur_hpwl;
+    std::vector<double> best_x = cur_x;
+    std::vector<double> best_y = cur_y;
+
+    size_t n_mov = movable.size();
+    if (n_mov == 0) {
+        for (int i = 0; i < n; ++i) {
+            out_x[i] = best_x[static_cast<size_t>(i)];
+            out_y[i] = best_y[static_cast<size_t>(i)];
+        }
+        double elapsed = std::chrono::duration<double>(
+            std::chrono::steady_clock::now() - t_start
+        ).count();
+        stats_out[0] = initial_hpwl;
+        stats_out[1] = best_hpwl;
+        stats_out[2] = cur_hpwl;
+        stats_out[3] = 0.0;
+        stats_out[4] = 0.0;
+        stats_out[5] = elapsed;
+        return legal_ok;
+    }
+
+    std::vector<std::vector<int>> swap_peers(n_mov);
+    for (size_t ka = 0; ka < n_mov; ++ka) {
+        int ia = movable[ka];
+        for (size_t kb = 0; kb < n_mov; ++kb) {
+            if (ka == kb) continue;
+            int ib = movable[kb];
+            double dw = std::abs(w[ia] - w[ib]);
+            double dh = std::abs(h[ia] - h[ib]);
+            if (dw <= 0.25 * std::max(w[ia], w[ib]) && dh <= 0.25 * std::max(h[ia], h[ib])) {
+                swap_peers[ka].push_back(ib);
+            }
+        }
+    }
+
+    double min_dim = std::min(bw, bh);
+    // Estimate T0 from mean |delta_E| over random feasible shifts without mutating state.
+    double sum_abs_delta = 0.0;
+    int sample_count = 0;
+    for (int trial = 0; trial < 200; ++trial) {
+        int cid = movable[rng() % n_mov];
+        double step0 = std::max(0.05, s_scale * min_dim);
+        double xmin = margin + 0.5 * w[cid];
+        double xmax = bw - margin - 0.5 * w[cid];
+        double ymin = margin + 0.5 * h[cid];
+        double ymax = bh - margin - 0.5 * h[cid];
+        double nx = std::min(
+            std::max(cur_x[static_cast<size_t>(cid)] + usym(rng) * step0, xmin), xmax
+        );
+        double ny = std::min(
+            std::max(cur_y[static_cast<size_t>(cid)] + usym(rng) * step0, ymin), ymax
+        );
+        if (!grid.feasible(cid, nx, ny, w, h, cur_x.data(), cur_y.data(), n_ko, ko_xywh, cid)) {
+            continue;
+        }
+        double ox = cur_x[static_cast<size_t>(cid)];
+        double oy = cur_y[static_cast<size_t>(cid)];
+        cur_x[static_cast<size_t>(cid)] = nx;
+        cur_y[static_cast<size_t>(cid)] = ny;
+        double d_e = 0.0;
+        for (int e : comp_nets[static_cast<size_t>(cid)]) {
+            double ns = compute_net_span(
+                e, net_offsets, pin_comp, pin_dx, pin_dy, cur_x.data(), cur_y.data()
+            );
+            d_e += ns - cur_net_span[static_cast<size_t>(e)];
+        }
+        for (int r : comp_decs[static_cast<size_t>(cid)]) {
+            double dc = compute_dec_cost(
+                r, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight,
+                cur_x.data(), cur_y.data()
+            );
+            d_e += dc - cur_dec_cost[static_cast<size_t>(r)];
+        }
+        cur_x[static_cast<size_t>(cid)] = ox;
+        cur_y[static_cast<size_t>(cid)] = oy;
+        sum_abs_delta += std::abs(d_e);
+        ++sample_count;
+    }
+
+    double mean_delta = sample_count > 0 ? (sum_abs_delta / sample_count) : 1.0;
+    if (mean_delta < 1e-4) {
+        mean_delta = 1.0;
+    }
+    double t0 = std::max(1e-4, c_t0 * mean_delta);
+    double temp = t0;
+    double t_min = std::max(1e-6, t0 * r_cool);
+
+    std::vector<int> seen_net(static_cast<size_t>(n_nets), 0);
+    std::vector<int> seen_dec(static_cast<size_t>(n_dec), 0);
+    std::vector<int> touched_nets;
+    std::vector<double> new_spans;
+    std::vector<int> touched_decs;
+    std::vector<double> new_decs;
+    touched_nets.reserve(64);
+    new_spans.reserve(64);
+    touched_decs.reserve(16);
+    new_decs.reserve(16);
+    int stamp = 1;
+
+    int64_t total_moves = 0;
+    int64_t accepted_moves = 0;
+
+    while (true) {
+        if (max_moves > 0 && total_moves >= max_moves) {
+            break;
+        }
+        if (total_moves > 0 && (total_moves % 1000 == 0)) {
+            double elapsed = std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - t_start
+            ).count();
+            if (budget_sec > 0.0 && elapsed >= budget_sec) {
+                break;
+            }
+            if (budget_sec > 0.0) {
+                double rem_sec = std::max(1e-6, budget_sec - elapsed);
+                double sec_per_block = elapsed / (static_cast<double>(total_moves) / 1000.0);
+                double rem_blocks = std::max(1.0, rem_sec / std::max(sec_per_block, 1e-9));
+                if (temp > t_min) {
+                    double alpha = std::pow(t_min / temp, 1.0 / rem_blocks);
+                    alpha = std::min(0.9998, std::max(0.5, alpha));
+                    temp = std::max(t_min, temp * alpha);
+                }
+            } else if (max_moves > 0) {
+                double blocks_total = std::max(1.0, static_cast<double>(max_moves) / 1000.0);
+                double alpha = std::pow(r_cool, 1.0 / blocks_total);
+                temp = std::max(t_min, temp * alpha);
+            }
+        }
+        ++total_moves;
+
+        size_t k_a = rng() % n_mov;
+        int ia = movable[k_a];
+        bool do_swap = (!swap_peers[k_a].empty()) && (u01(rng) < p_swap);
+
+        if (!do_swap) {
+            double step = std::max(0.05, s_scale * min_dim * (temp / t0));
+            double xmin = margin + 0.5 * w[ia];
+            double xmax = bw - margin - 0.5 * w[ia];
+            double ymin = margin + 0.5 * h[ia];
+            double ymax = bh - margin - 0.5 * h[ia];
+            double ox = cur_x[static_cast<size_t>(ia)];
+            double oy = cur_y[static_cast<size_t>(ia)];
+            double nx = std::min(std::max(ox + usym(rng) * step, xmin), xmax);
+            double ny = std::min(std::max(oy + usym(rng) * step, ymin), ymax);
+
+            if (!grid.feasible(ia, nx, ny, w, h, cur_x.data(), cur_y.data(), n_ko, ko_xywh, ia)) {
+                continue;
+            }
+            cur_x[static_cast<size_t>(ia)] = nx;
+            cur_y[static_cast<size_t>(ia)] = ny;
+
+            touched_nets.clear();
+            new_spans.clear();
+            double d_hpwl = 0.0;
+            for (int e : comp_nets[static_cast<size_t>(ia)]) {
+                double ns = compute_net_span(
+                    e, net_offsets, pin_comp, pin_dx, pin_dy, cur_x.data(), cur_y.data()
+                );
+                touched_nets.push_back(e);
+                new_spans.push_back(ns);
+                d_hpwl += ns - cur_net_span[static_cast<size_t>(e)];
+            }
+
+            touched_decs.clear();
+            new_decs.clear();
+            double d_dec = 0.0;
+            for (int r : comp_decs[static_cast<size_t>(ia)]) {
+                double dc = compute_dec_cost(
+                    r, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight,
+                    cur_x.data(), cur_y.data()
+                );
+                touched_decs.push_back(r);
+                new_decs.push_back(dc);
+                d_dec += dc - cur_dec_cost[static_cast<size_t>(r)];
+            }
+
+            double d_e = d_hpwl + d_dec;
+            if (d_e <= 0.0 || u01(rng) < std::exp(-d_e / temp)) {
+                grid.remove(ia, ox, oy, w[ia], h[ia]);
+                grid.insert(ia, nx, ny, w[ia], h[ia]);
+                for (size_t idx = 0; idx < touched_nets.size(); ++idx) {
+                    cur_net_span[static_cast<size_t>(touched_nets[idx])] = new_spans[idx];
+                }
+                for (size_t idx = 0; idx < touched_decs.size(); ++idx) {
+                    cur_dec_cost[static_cast<size_t>(touched_decs[idx])] = new_decs[idx];
+                }
+                cur_hpwl += d_hpwl;
+                cur_dec_total += d_dec;
+                cur_energy = cur_hpwl + cur_dec_total;
+                ++accepted_moves;
+                if (cur_energy < best_energy - 1e-12) {
+                    best_energy = cur_energy;
+                    best_hpwl = cur_hpwl;
+                    best_x = cur_x;
+                    best_y = cur_y;
+                }
+            } else {
+                cur_x[static_cast<size_t>(ia)] = ox;
+                cur_y[static_cast<size_t>(ia)] = oy;
+            }
+        } else {
+            const auto& peers = swap_peers[k_a];
+            int ib = peers[rng() % peers.size()];
+            double ox_a = cur_x[static_cast<size_t>(ia)];
+            double oy_a = cur_y[static_cast<size_t>(ia)];
+            double ox_b = cur_x[static_cast<size_t>(ib)];
+            double oy_b = cur_y[static_cast<size_t>(ib)];
+
+            double nx_a = std::min(
+                std::max(ox_b, margin + 0.5 * w[ia]), bw - margin - 0.5 * w[ia]
+            );
+            double ny_a = std::min(
+                std::max(oy_b, margin + 0.5 * h[ia]), bh - margin - 0.5 * h[ia]
+            );
+            double nx_b = std::min(
+                std::max(ox_a, margin + 0.5 * w[ib]), bw - margin - 0.5 * w[ib]
+            );
+            double ny_b = std::min(
+                std::max(oy_a, margin + 0.5 * h[ib]), bh - margin - 0.5 * h[ib]
+            );
+
+            if (std::abs(nx_a - nx_b) < 0.5 * (w[ia] + w[ib]) + clearance + eps &&
+                std::abs(ny_a - ny_b) < 0.5 * (h[ia] + h[ib]) + clearance + eps) {
+                continue;
+            }
+            if (!grid.feasible(
+                    ia, nx_a, ny_a, w, h, cur_x.data(), cur_y.data(), n_ko, ko_xywh, ia, ib
+                ) ||
+                !grid.feasible(
+                    ib, nx_b, ny_b, w, h, cur_x.data(), cur_y.data(), n_ko, ko_xywh, ia, ib
+                )) {
+                continue;
+            }
+
+            cur_x[static_cast<size_t>(ia)] = nx_a;
+            cur_y[static_cast<size_t>(ia)] = ny_a;
+            cur_x[static_cast<size_t>(ib)] = nx_b;
+            cur_y[static_cast<size_t>(ib)] = ny_b;
+
+            ++stamp;
+            touched_nets.clear();
+            new_spans.clear();
+            double d_hpwl = 0.0;
+            for (int cid : {ia, ib}) {
+                for (int e : comp_nets[static_cast<size_t>(cid)]) {
+                    if (seen_net[static_cast<size_t>(e)] == stamp) continue;
+                    seen_net[static_cast<size_t>(e)] = stamp;
+                    double ns = compute_net_span(
+                        e, net_offsets, pin_comp, pin_dx, pin_dy, cur_x.data(), cur_y.data()
+                    );
+                    touched_nets.push_back(e);
+                    new_spans.push_back(ns);
+                    d_hpwl += ns - cur_net_span[static_cast<size_t>(e)];
+                }
+            }
+
+            touched_decs.clear();
+            new_decs.clear();
+            double d_dec = 0.0;
+            for (int cid : {ia, ib}) {
+                for (int r : comp_decs[static_cast<size_t>(cid)]) {
+                    if (seen_dec[static_cast<size_t>(r)] == stamp) continue;
+                    seen_dec[static_cast<size_t>(r)] = stamp;
+                    double dc = compute_dec_cost(
+                        r, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight,
+                        cur_x.data(), cur_y.data()
+                    );
+                    touched_decs.push_back(r);
+                    new_decs.push_back(dc);
+                    d_dec += dc - cur_dec_cost[static_cast<size_t>(r)];
+                }
+            }
+
+            double d_e = d_hpwl + d_dec;
+            if (d_e <= 0.0 || u01(rng) < std::exp(-d_e / temp)) {
+                grid.remove(ia, ox_a, oy_a, w[ia], h[ia]);
+                grid.remove(ib, ox_b, oy_b, w[ib], h[ib]);
+                grid.insert(ia, nx_a, ny_a, w[ia], h[ia]);
+                grid.insert(ib, nx_b, ny_b, w[ib], h[ib]);
+                for (size_t idx = 0; idx < touched_nets.size(); ++idx) {
+                    cur_net_span[static_cast<size_t>(touched_nets[idx])] = new_spans[idx];
+                }
+                for (size_t idx = 0; idx < touched_decs.size(); ++idx) {
+                    cur_dec_cost[static_cast<size_t>(touched_decs[idx])] = new_decs[idx];
+                }
+                cur_hpwl += d_hpwl;
+                cur_dec_total += d_dec;
+                cur_energy = cur_hpwl + cur_dec_total;
+                ++accepted_moves;
+                if (cur_energy < best_energy - 1e-12) {
+                    best_energy = cur_energy;
+                    best_hpwl = cur_hpwl;
+                    best_x = cur_x;
+                    best_y = cur_y;
+                }
+            } else {
+                cur_x[static_cast<size_t>(ia)] = ox_a;
+                cur_y[static_cast<size_t>(ia)] = oy_a;
+                cur_x[static_cast<size_t>(ib)] = ox_b;
+                cur_y[static_cast<size_t>(ib)] = oy_b;
+            }
+        }
+    }
+
+    double exact_best_hpwl = 0.0;
+    for (int e = 0; e < n_nets; ++e) {
+        exact_best_hpwl += compute_net_span(
+            e, net_offsets, pin_comp, pin_dx, pin_dy, best_x.data(), best_y.data()
+        );
+    }
+    for (int i = 0; i < n; ++i) {
+        out_x[i] = best_x[static_cast<size_t>(i)];
+        out_y[i] = best_y[static_cast<size_t>(i)];
+    }
+
+    double elapsed = std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - t_start
+    ).count();
+    stats_out[0] = initial_hpwl;
+    stats_out[1] = exact_best_hpwl;
+    stats_out[2] = cur_hpwl;
+    stats_out[3] = static_cast<double>(total_moves);
+    stats_out[4] = static_cast<double>(accepted_moves);
+    stats_out[5] = elapsed;
+    return legal_ok;
+}
+
 }  // namespace
 
 extern "C" {
@@ -266,6 +735,32 @@ int diffplace_legalise(
         n, bw, bh, clearance, margin,
         w, h, fixed, x0, y0, tx, ty,
         n_ko, ko_xywh, out_x, out_y
+    ) ? 1 : 0;
+}
+
+int diffplace_anneal(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    int n_ko, const double* ko_xywh,
+    int n_nets, const int32_t* net_offsets, const int32_t* pin_comp,
+    const double* pin_dx, const double* pin_dy,
+    int n_dec, const int32_t* dec_cap, const int32_t* dec_ic,
+    const double* dec_dx, const double* dec_dy, const double* dec_dmax,
+    double dec_weight,
+    uint64_t seed, double budget_sec, int64_t max_moves,
+    double c_t0, double r_cool, double p_swap, double s_scale,
+    double* out_x, double* out_y, double* stats_out
+) {
+    return anneal_impl(
+        n, bw, bh, clearance, margin,
+        w, h, fixed, x0, y0,
+        n_ko, ko_xywh,
+        n_nets, net_offsets, pin_comp, pin_dx, pin_dy,
+        n_dec, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight,
+        seed, budget_sec, max_moves,
+        c_t0, r_cool, p_swap, s_scale,
+        out_x, out_y, stats_out
     ) ? 1 : 0;
 }
 
