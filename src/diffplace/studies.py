@@ -187,6 +187,11 @@ def run_study_s1(
                 inst_legs: dict[str, dict[str, Any]] = {}
                 for m_name, (mx, my, msec) in raw_map.items():
                     leg = check_legality(board, mx, my)
+                    if not leg["geometrically_legal"]:
+                        raise RuntimeError(
+                            f"S1 {m_name} placement is not geometrically legal "
+                            f"(N={n}, utilisation={util}, seed={sd})"
+                        )
                     hp = compute_hpwl(board, mx, my)
                     inst_hpwls[m_name] = hp
                     inst_legs[m_name] = leg

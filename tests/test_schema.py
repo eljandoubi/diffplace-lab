@@ -157,3 +157,20 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     assert "S4b: Opt-in decoupling repair" in md
     assert "S5: Shuffled connectivity control" in md
     assert "\u2014" not in md and "\u2013" not in md
+
+
+def test_s1_stops_when_a_method_returns_an_illegal_placement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "diffplace.studies.check_legality",
+        lambda board, x, y: {"geometrically_legal": False},
+    )
+    with pytest.raises(RuntimeError, match="not geometrically legal"):
+        run_study_s1(
+            sizes=[20],
+            utilisations=[0.35],
+            seeds=[1],
+            sa_params=SAParams(),
+            placer_cfg=PlacerConfig(max_iters=12),
+        )
