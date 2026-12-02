@@ -155,7 +155,7 @@ For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \ma
 - `src/diffplace/baselines.py` and `src/diffplace/placer.py`: sparse clique-model quadratic placement, random legalised placement, and the PyTorch Adam gradient placer.
 - `src/diffplace/stats.py` and `src/diffplace/studies.py`: paired sum-ratio bootstrap intervals and runners for SA validation tuning and studies S1 to S5.
 - `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: clean control passed, `34` caught, `0` survived, `0` errors; failure nodes and output are in `results/mutants_failures.log`).
-- `tests/`: `57` unit, property, C++/Python parity, and schema tests. CI runs `make CXX=g++`, `ruff check .`, `ruff format --check .`, and `pytest -q` on Python 3.11 and 3.12. `mutants.py` runs offline.
+- `tests/`: `58` unit, property, C++/Python parity, and schema tests. `tests/test_defaults.py` pins exact reference outputs and runs on macOS arm64 only; other platforms run its structural checks. CI runs `make CXX=g++`, `ruff check .`, `ruff format --check .`, and `pytest -q` on Python 3.11 and 3.12. `mutants.py` runs offline.
 
 ## Reproduce
 
