@@ -22,7 +22,7 @@ Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% 
 - H3 (no overall): At $u=0.60$, every legalisation interval lies above `5%`. At $u=0.35$, $N=200$ supports the ceiling with `+2.7%` (`[0.8, 4.8]%`), while $N=400$ is inconclusive because `+4.5%` (`[1.8, 7.9]%`) crosses `5%`. The other low-utilisation cells lie above or cross the threshold.
 - H4 (yes): At $N=50$, the full GPU iteration speedup interval is below 1x (`[0.40, 0.44]x`). At $N=1600$, its full interval is above 5x (`[8.25, 10.47]x`). The log-linear crossing between measured sizes 200 and 400 is $N=362.9$ for iteration time and $N=364.2$ for end-to-end time.
 - H5 (no): The `gamma_fixed_small` interval never establishes an increase of at least `3%`. It is `[-5.9, 1.2]%` at $u=0.35$ and `[-14.2, -4.7]%` at $u=0.60`, so the claimed degradation is rejected in both cells. `lambda_fixed_low` and `lambda_fixed_high` are separate ablations, not evidence that one schedule choice is uniquely necessary.
-- H6 (no at $u=0.35$; inconclusive at $u=0.60$): Re-wiring active nets at $N=400$ (`results/s5_structure.json`) cuts the gradient placer's relative gain over random placement from `80.4%` to `52.3%` at $u=0.35$ (ratio `0.651`, `[0.636, 0.665]`, above `0.500`) and from `64.4%` to `32.2%` at $u=0.60$ (ratio `0.500`, `[0.463, 0.530]`, straddling `0.500`).
+- H6 (no at $u=0.35$; inconclusive at $u=0.60$): Re-wiring active nets at $N=400$ (`results/s5_structure.json`) gives aggregate gains of `80.4%` versus `52.3%` at $u=0.35` and `64.4%` versus `32.2%` at $u=0.60$. The shuffled-to-structured gain ratio is `0.651` (`[0.636, 0.665]`) and `0.500` (`[0.464, 0.530]`). The low-utilisation interval is wholly above `0.5`; the high-utilisation interval crosses it.
 
 ### S1: Equal wall-clock quality
 
@@ -125,12 +125,14 @@ Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.
 
 ### S5: Shuffled connectivity control
 
-Measured at $N = 400$ over seeds `1` to `5` (`results/s5_structure.json`).
+Measured at $N = 400$ over seeds `1` to `5` (`results/s5_structure.json`). Each board gets one degree-preserving connectivity shuffle and one random layout in each condition. The shuffle changes active-net structure while retaining the decoupling pairs, so it is a partial structural control.
+
+For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \mathrm{HPWL}_{\mathrm{random}}$ over boards. The reported ratio is shuffled gain divided by structured gain, recomputed on every joint bootstrap resample of boards.
 
 | Util | Structured gain vs random | Shuffled gain vs random | Shuffled / structured gain ratio (95% CI) |
 |---:|---:|---:|---:|
 | 0.35 | 80.4% ([79.5, 81.1]%) | 52.3% ([51.2, 53.3]%) | 0.651 ([0.636, 0.665]) |
-| 0.60 | 64.4% ([60.2, 67.3]%) | 32.2% ([29.8, 34.1]%) | 0.500 ([0.463, 0.530]) |
+| 0.60 | 64.4% ([60.4, 67.3]%) | 32.2% ([29.8, 34.1]%) | 0.500 ([0.464, 0.530]) |
 
 ## What is in the repo
 

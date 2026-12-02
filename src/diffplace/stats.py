@@ -55,6 +55,82 @@ def paired_ratio_ci(
     }
 
 
+def paired_gain_ratio_ci(
+    structured_random: Sequence[float],
+    structured_placer: Sequence[float],
+    shuffled_random: Sequence[float],
+    shuffled_placer: Sequence[float],
+    n_boot: int = 10000,
+    seed: int = 0,
+    alpha: float = 0.05,
+) -> dict[str, float]:
+    """Bootstrap aggregate gain and its ratio with joint board resampling."""
+    arrays = [
+        np.asarray(values, dtype=np.float64)
+        for values in (
+            structured_random,
+            structured_placer,
+            shuffled_random,
+            shuffled_placer,
+        )
+    ]
+    if any(values.ndim != 1 for values in arrays):
+        raise ValueError("All gain inputs must be 1D sequences.")
+    lengths = {len(values) for values in arrays}
+    if len(lengths) != 1 or lengths == {0}:
+        raise ValueError("All gain inputs must be non-empty and have equal length.")
+    str_rand, str_placer, shuf_rand, shuf_placer = arrays
+    if np.any(str_rand <= 0.0) or np.any(shuf_rand <= 0.0):
+        raise ValueError("Random-placement HPWL values must be positive.")
+
+    def gains(indices: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        str_gain = 1.0 - np.sum(str_placer[indices], axis=-1) / np.sum(
+            str_rand[indices], axis=-1
+        )
+        shuf_gain = 1.0 - np.sum(shuf_placer[indices], axis=-1) / np.sum(
+            shuf_rand[indices], axis=-1
+        )
+        return str_gain, shuf_gain
+
+    all_idx = np.arange(len(str_rand), dtype=np.int64)
+    point_str, point_shuf = gains(all_idx)
+    if point_str <= 0.0:
+        raise ValueError("Structured aggregate gain must be positive.")
+    point_ratio = float(point_shuf / point_str)
+    if len(str_rand) == 1:
+        return {
+            "structured_gain": float(point_str),
+            "structured_gain_lo": float(point_str),
+            "structured_gain_hi": float(point_str),
+            "shuffled_gain": float(point_shuf),
+            "shuffled_gain_lo": float(point_shuf),
+            "shuffled_gain_hi": float(point_shuf),
+            "ratio": point_ratio,
+            "ratio_lo": point_ratio,
+            "ratio_hi": point_ratio,
+        }
+
+    rng = np.random.default_rng(seed)
+    indices = rng.integers(0, len(str_rand), size=(n_boot, len(str_rand)))
+    boot_str, boot_shuf = gains(indices)
+    if np.any(boot_str <= 0.0):
+        raise ValueError("A structured bootstrap resample has non-positive gain.")
+    boot_ratio = boot_shuf / boot_str
+    lo_q = 100.0 * (0.5 * alpha)
+    hi_q = 100.0 * (1.0 - 0.5 * alpha)
+    return {
+        "structured_gain": float(point_str),
+        "structured_gain_lo": float(np.percentile(boot_str, lo_q)),
+        "structured_gain_hi": float(np.percentile(boot_str, hi_q)),
+        "shuffled_gain": float(point_shuf),
+        "shuffled_gain_lo": float(np.percentile(boot_shuf, lo_q)),
+        "shuffled_gain_hi": float(np.percentile(boot_shuf, hi_q)),
+        "ratio": point_ratio,
+        "ratio_lo": float(np.percentile(boot_ratio, lo_q)),
+        "ratio_hi": float(np.percentile(boot_ratio, hi_q)),
+    }
+
+
 def mean_ci(
     vals: Sequence[float],
     n_boot: int = 10000,

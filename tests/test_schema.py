@@ -6,6 +6,7 @@ from pathlib import Path
 
 from diffplace.placer import PlacerConfig
 from diffplace.sa import SAParams
+from diffplace.stats import paired_gain_ratio_ci
 from diffplace.studies import (
     run_study_s1,
     run_study_s1b,
@@ -91,6 +92,22 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     s5_out = run_study_s5(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s5_out["study"] == "s5_structure"
     assert "shuffled_over_structured_gain_ratio" in s5_out["cells"][0]
+    s5_instances = s5_out["cells"][0]["instances"]
+    recomputed = paired_gain_ratio_ci(
+        [row["structured_random_hpwl"] for row in s5_instances],
+        [row["structured_grad_hpwl"] for row in s5_instances],
+        [row["shuffled_random_hpwl"] for row in s5_instances],
+        [row["shuffled_grad_hpwl"] for row in s5_instances],
+        seed=970,
+    )
+    assert (
+        round(100.0 * recomputed["structured_gain"], 2)
+        == s5_out["cells"][0]["structured_gain_pct"]
+    )
+    assert (
+        round(recomputed["ratio"], 4)
+        == s5_out["cells"][0]["shuffled_over_structured_gain_ratio"]
+    )
 
     (tmp_path / "s1_equal_time.json").write_text(json.dumps(s1_out))
     (tmp_path / "s1b_quadratic_equal_time.json").write_text(json.dumps(s1b_out))

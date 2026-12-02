@@ -15,7 +15,7 @@ from diffplace.board import Board, board_to_dict, check_legality, compute_hpwl
 from diffplace.generator import make_board, shuffle_connectivity
 from diffplace.placer import PlacerConfig, run_gradient_placer
 from diffplace.sa import SAParams, run_simulated_annealing
-from diffplace.stats import mean_ci, paired_ratio_ci
+from diffplace.stats import mean_ci, paired_gain_ratio_ci, paired_ratio_ci
 
 
 def machine_metadata(include_cuda: bool = False) -> dict[str, Any]:
@@ -726,10 +726,9 @@ def run_study_s5(
     for util in utils:
         str_rand: list[float] = []
         str_grad: list[float] = []
-        str_gain: list[float] = []
         shuf_rand: list[float] = []
         shuf_grad: list[float] = []
-        shuf_gain: list[float] = []
+        instances: list[dict[str, Any]] = []
 
         for sd in sds:
             b_str = make_board(seed=sd, n=n, utilisation=util)
@@ -737,48 +736,43 @@ def run_study_s5(
 
             r_str = run_random_placement(b_str, seed=sd + 4000)
             g_str = run_gradient_placer(b_str, seed=sd + 1000, config=cfg, device="cpu")
-            gain_a = (float(r_str["hpwl"]) - float(g_str["hpwl"])) / float(
-                r_str["hpwl"]
-            )
-
             r_shuf = run_random_placement(b_shuf, seed=sd + 4000)
             g_shuf = run_gradient_placer(
                 b_shuf, seed=sd + 1000, config=cfg, device="cpu"
             )
-            gain_b = (float(r_shuf["hpwl"]) - float(g_shuf["hpwl"])) / float(
-                r_shuf["hpwl"]
-            )
 
-            str_rand.append(float(r_str["hpwl"]))
-            str_grad.append(float(g_str["hpwl"]))
-            str_gain.append(max(1e-6, gain_a))
-            shuf_rand.append(float(r_shuf["hpwl"]))
-            shuf_grad.append(float(g_shuf["hpwl"]))
-            shuf_gain.append(max(0.0, gain_b))
+            values = {
+                "seed": sd,
+                "structured_random_hpwl": float(r_str["hpwl"]),
+                "structured_grad_hpwl": float(g_str["hpwl"]),
+                "shuffled_random_hpwl": float(r_shuf["hpwl"]),
+                "shuffled_grad_hpwl": float(g_shuf["hpwl"]),
+            }
+            instances.append(values)
+            str_rand.append(values["structured_random_hpwl"])
+            str_grad.append(values["structured_grad_hpwl"])
+            shuf_rand.append(values["shuffled_random_hpwl"])
+            shuf_grad.append(values["shuffled_grad_hpwl"])
 
-        str_red = paired_ratio_ci(str_grad, str_rand, seed=950)
-        shuf_red = paired_ratio_ci(shuf_grad, shuf_rand, seed=960)
-        gain_ratio = paired_ratio_ci(
-            [max(1e-9, g) for g in shuf_gain], str_gain, seed=970
-        )
-
+        gain = paired_gain_ratio_ci(str_rand, str_grad, shuf_rand, shuf_grad, seed=970)
         cells.append(
             {
                 "n": n,
                 "utilisation": util,
                 "structured_random_hpwl": round(float(np.mean(str_rand)), 2),
                 "structured_grad_hpwl": round(float(np.mean(str_grad)), 2),
-                "structured_gain_pct": round(-str_red["pct_change"], 2),
-                "structured_gain_lo": round(-str_red["pct_hi"], 2),
-                "structured_gain_hi": round(-str_red["pct_lo"], 2),
+                "structured_gain_pct": round(100.0 * gain["structured_gain"], 2),
+                "structured_gain_lo": round(100.0 * gain["structured_gain_lo"], 2),
+                "structured_gain_hi": round(100.0 * gain["structured_gain_hi"], 2),
                 "shuffled_random_hpwl": round(float(np.mean(shuf_rand)), 2),
                 "shuffled_grad_hpwl": round(float(np.mean(shuf_grad)), 2),
-                "shuffled_gain_pct": round(-shuf_red["pct_change"], 2),
-                "shuffled_gain_lo": round(-shuf_red["pct_hi"], 2),
-                "shuffled_gain_hi": round(-shuf_red["pct_lo"], 2),
-                "shuffled_over_structured_gain_ratio": round(gain_ratio["ratio"], 4),
-                "gain_ratio_lo": round(gain_ratio["ratio_lo"], 4),
-                "gain_ratio_hi": round(gain_ratio["ratio_hi"], 4),
+                "shuffled_gain_pct": round(100.0 * gain["shuffled_gain"], 2),
+                "shuffled_gain_lo": round(100.0 * gain["shuffled_gain_lo"], 2),
+                "shuffled_gain_hi": round(100.0 * gain["shuffled_gain_hi"], 2),
+                "shuffled_over_structured_gain_ratio": round(gain["ratio"], 4),
+                "gain_ratio_lo": round(gain["ratio_lo"], 4),
+                "gain_ratio_hi": round(gain["ratio_hi"], 4),
+                "instances": instances,
             }
         )
 

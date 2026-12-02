@@ -2,7 +2,12 @@
 
 import pytest
 
-from diffplace.stats import format_interval, mean_ci, paired_ratio_ci
+from diffplace.stats import (
+    format_interval,
+    mean_ci,
+    paired_gain_ratio_ci,
+    paired_ratio_ci,
+)
 
 
 def test_paired_ratio_ci_hand_cases() -> None:
@@ -20,6 +25,20 @@ def test_paired_ratio_ci_hand_cases() -> None:
     assert r2["ratio"] == pytest.approx(0.80, abs=1e-12)
     assert r2["ratio_lo"] == pytest.approx(0.75, abs=1e-12)
     assert r2["ratio_hi"] == pytest.approx(0.90, abs=1e-12)
+
+
+def test_paired_gain_ratio_hand_case_uses_one_aggregate_estimand() -> None:
+    result = paired_gain_ratio_ci(
+        [100.0, 200.0],
+        [20.0, 100.0],
+        [80.0, 220.0],
+        [40.0, 140.0],
+        n_boot=100,
+        seed=4,
+    )
+    assert result["structured_gain"] == pytest.approx(0.6, abs=1e-12)
+    assert result["shuffled_gain"] == pytest.approx(0.4, abs=1e-12)
+    assert result["ratio"] == pytest.approx(2.0 / 3.0, abs=1e-12)
 
 
 def test_mean_ci_and_interval_formatting() -> None:
