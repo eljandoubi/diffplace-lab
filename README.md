@@ -143,8 +143,8 @@ For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \ma
 - `src/diffplace/legaliser_py.py` and `cpp/diffplace_core.cpp`: largest-first spatial grid-hash spiral legaliser with quadrant macro fallback in pure Python and C++17 (`ctypes` wrapper in `src/diffplace/_cpp.py`), plus single-threaded C++17 simulated annealing (`src/diffplace/sa.py`).
 - `src/diffplace/baselines.py` and `src/diffplace/placer.py`: sparse clique-model quadratic placement, random legalised placement, and the PyTorch Adam gradient placer.
 - `src/diffplace/stats.py` and `src/diffplace/studies.py`: paired sum-ratio bootstrap intervals and runners for SA validation tuning and studies S1 to S5.
-- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: `34` caught, `0` survived).
-- `tests/`: `37` unit, property, C++/Python parity, and schema tests executed in CI (`make CXX=g++`, `ruff check .`, `ruff format --check .`, `pytest -q` on Python 3.11 and 3.12; `mutants.py` is an offline check and does not run in CI).
+- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: clean control passed, `34` caught, `0` survived, `0` errors; failure nodes and output are in `results/mutants_failures.log`).
+- `tests/`: `53` unit, property, C++/Python parity, and schema tests executed in CI (`make CXX=g++`, `ruff check .`, `ruff format --check .`, `pytest -q` on Python 3.11 and 3.12; `mutants.py` is an offline check and does not run in CI).
 
 ## Reproduce
 

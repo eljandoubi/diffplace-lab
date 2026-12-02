@@ -278,23 +278,47 @@ def _build_cpp(work_dir: Path) -> None:
             str(work_dir / "src" / "diffplace" / "_libdiffplace.so"),
         ],
         check=True,
+        capture_output=True,
+        text=True,
     )
 
 
-def _run_pytest(work_dir: Path, target: str) -> int:
-    """Execute pytest in the isolated workspace and return its exit code."""
+def _run_pytest(work_dir: Path, target: str) -> subprocess.CompletedProcess[str]:
+    """Execute pytest in the isolated workspace and retain its output."""
     env = dict(os.environ)
     env["PYTHONPATH"] = str(work_dir / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["OMP_NUM_THREADS"] = "1"
-    proc = subprocess.run(
+    return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", target],
         cwd=str(work_dir),
         env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
     )
-    return proc.returncode
+
+
+def _run_pytest_with_error_retry(
+    work_dir: Path, target: str
+) -> subprocess.CompletedProcess[str]:
+    """Retry one infrastructure error once before reporting it."""
+    result = _run_pytest(work_dir, target)
+    if result.returncode not in (0, 1):
+        result = _run_pytest(work_dir, target)
+    return result
+
+
+def _pytest_output(result: subprocess.CompletedProcess[str]) -> str:
+    """Return combined pytest output without dropping the failure details."""
+    return f"{result.stdout}{result.stderr}"
+
+
+def _failed_node(output: str) -> str:
+    """Extract the first failing node from pytest output."""
+    for line in output.splitlines():
+        if line.startswith("FAILED "):
+            return line.split(" - ", 1)[0]
+    return "unknown (pytest output did not name a failed node)"
 
 
 def main() -> None:
@@ -306,6 +330,13 @@ def main() -> None:
         default=Path(__file__).resolve().parents[1] / "results" / "mutants.txt",
     )
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument(
+        "--failure-log",
+        type=Path,
+        default=Path(__file__).resolve().parents[1]
+        / "results"
+        / "mutants_failures.log",
+    )
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[1]
 
@@ -321,7 +352,9 @@ def main() -> None:
 
     caught = 0
     survived = 0
+    errors = 0
     lines: list[str] = []
+    failure_lines: list[str] = []
 
     with tempfile.TemporaryDirectory(prefix="diffplace_mut_") as tmp:
         work = Path(tmp)
@@ -331,6 +364,13 @@ def main() -> None:
         shutil.copy2(repo_root / "Makefile", work / "Makefile")
 
         _build_cpp(work)
+        control = _run_pytest_with_error_retry(work, "tests")
+        if control.returncode != 0:
+            raise RuntimeError(
+                "Clean control test run failed in the mutation workspace.\n"
+                + _pytest_output(control)
+            )
+        lines.append("CONTROL   clean full suite passed")
         clean_so = work / "_clean_lib.so"
         shutil.copy2(work / "src" / "diffplace" / "_libdiffplace.so", clean_so)
 
@@ -347,15 +387,25 @@ def main() -> None:
             try:
                 if is_cpp:
                     _build_cpp(work)
-                rc = _run_pytest(work, target_test)
-                if rc == 0:
-                    rc = _run_pytest(work, "tests")
-                if rc != 0:
+                result = _run_pytest_with_error_retry(work, target_test)
+                if result.returncode == 0:
+                    result = _run_pytest_with_error_retry(work, "tests")
+                if result.returncode == 1:
                     status = "CAUGHT"
                     caught += 1
-                else:
+                elif result.returncode == 0:
                     status = "SURVIVED"
                     survived += 1
+                else:
+                    status = "ERROR"
+                    errors += 1
+                output = _pytest_output(result)
+                if status in ("CAUGHT", "ERROR"):
+                    failure_lines.append(
+                        f"=== {status} {name} ===\n"
+                        f"exit_code={result.returncode}\n"
+                        f"failing_node={_failed_node(output)}\n{output}"
+                    )
                 line = f"{status:8s}  {name}  ({rel_path})"
                 print(line, flush=True)
                 lines.append(line)
@@ -367,14 +417,18 @@ def main() -> None:
                     )
 
     summary = (
-        f"Summary: {caught} caught, {survived} survived out of {len(FAULTS)} faults."
+        f"Summary: {caught} caught, {survived} survived, {errors} errors "
+        f"out of {len(FAULTS)} faults."
     )
     print(summary, flush=True)
     lines.append("")
     lines.append(summary)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(lines) + "\n")
+    args.failure_log.parent.mkdir(parents=True, exist_ok=True)
+    args.failure_log.write_text("\n".join(failure_lines) + "\n")
     print(args.out)
+    print(args.failure_log)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+CONTROL   clean full suite passed
 CAUGHT    M01_hpwl_ignore_pin_dx  (src/diffplace/board.py)
 CAUGHT    M02_hpwl_ignore_pin_dy  (src/diffplace/board.py)
 CAUGHT    M03_hpwl_sum_only_x_span  (src/diffplace/board.py)
@@ -33,4 +34,4 @@ CAUGHT    M32_cpp_legaliser_drop_clearance  (cpp/diffplace_core.cpp)
 CAUGHT    M33_cpp_sa_accept_only_uphill_shifts  (cpp/diffplace_core.cpp)
 CAUGHT    M34_cpp_sa_skip_net_span_y_axis  (cpp/diffplace_core.cpp)
 
-Summary: 34 caught, 0 survived out of 34 faults.
+Summary: 34 caught, 0 survived, 0 errors out of 34 faults.

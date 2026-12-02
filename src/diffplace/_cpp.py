@@ -121,6 +121,8 @@ def get_cpp_lib() -> ctypes.CDLL:
             dbl_p,
             dbl_p,
             dbl_p,
+            dbl_p,
+            dbl_p,
         ]
         lib.diffplace_anneal.restype = ctypes.c_int
         _LIB_CACHE = lib

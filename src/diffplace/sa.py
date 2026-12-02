@@ -36,15 +36,21 @@ def run_simulated_annealing(
     n = len(board.components)
     out_x = np.zeros(n, dtype=np.float64)
     out_y = np.zeros(n, dtype=np.float64)
-    stats = np.zeros(6, dtype=np.float64)
+    final_x = np.zeros(n, dtype=np.float64)
+    final_y = np.zeros(n, dtype=np.float64)
+    stats = np.zeros(8, dtype=np.float64)
     if n == 0:
         return {
             "x": out_x,
             "y": out_y,
+            "final_x": final_x,
+            "final_y": final_y,
             "legal_ok": True,
             "initial_hpwl": 0.0,
             "best_hpwl": 0.0,
             "final_hpwl": 0.0,
+            "best_energy": 0.0,
+            "final_energy": 0.0,
             "total_moves": 0,
             "accepted_moves": 0,
             "elapsed_sec": 0.0,
@@ -135,12 +141,16 @@ def run_simulated_annealing(
         float(cfg.s_scale),
         out_x.ctypes.data_as(dbl_p),
         out_y.ctypes.data_as(dbl_p),
+        final_x.ctypes.data_as(dbl_p),
+        final_y.ctypes.data_as(dbl_p),
         stats.ctypes.data_as(dbl_p),
     )
     final_legality = check_legality(board, out_x, out_y)
     return {
         "x": out_x,
         "y": out_y,
+        "final_x": final_x,
+        "final_y": final_y,
         "legal_ok": bool(ok == 1 and final_legality["geometrically_legal"]),
         "post_legality": final_legality,
         "initial_hpwl": float(stats[0]),
@@ -149,4 +159,6 @@ def run_simulated_annealing(
         "total_moves": int(round(stats[3])),
         "accepted_moves": int(round(stats[4])),
         "elapsed_sec": float(stats[5]),
+        "final_energy": float(stats[6]),
+        "best_energy": float(stats[7]),
     }

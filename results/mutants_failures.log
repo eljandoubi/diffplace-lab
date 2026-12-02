@@ -1,0 +1,1287 @@
+=== CAUGHT M01_hpwl_ignore_pin_dx ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+F
+=================================== FAILURES ===================================
+______________ test_hpwl_hand_calculation_and_high_degree_filter _______________
+
+    def test_hpwl_hand_calculation_and_high_degree_filter() -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        # Net 0 pins: (2.5, 5.0) and (8.0, 5.0) -> dx=5.5, dy=0.0
+        # Net 1 pins: (12.0, 6.0), (13.1, 6.0), (1.5, 5.0) -> dx=11.6, dy=1.0
+>       assert compute_hpwl(board, x, y) == pytest.approx(18.1, abs=1e-12)
+E       assert 20.5 == 18.1 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 20.5
+E         Expected: 18.1 ± 1.0e-12
+
+tests/test_board.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.07s
+
+=== CAUGHT M02_hpwl_ignore_pin_dy ===
+exit_code=1
+failing_node=FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
+.....................F
+=================================== FAILURES ===================================
+_________ test_committed_defaults_keep_reviewed_tiny_instance_outputs __________
+
+    def test_committed_defaults_keep_reviewed_tiny_instance_outputs() -> None:
+        """Lock valid-input defaults so opt-in additions do not alter their outputs."""
+        board = make_board(seed=11, n=24, utilisation=0.35)
+    
+        gradient = run_gradient_placer(board, seed=1011)
+        assert gradient["iters_run"] == 260
+>       assert gradient["hpwl"] == pytest.approx(642.9918501856271, abs=1e-9)
+E       assert 632.3458245076959 == 642.9918501856271 ± 1.0e-09
+E         
+E         comparison failed
+E         Obtained: 632.3458245076959
+E         Expected: 642.9918501856271 ± 1.0e-09
+
+tests/test_defaults.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 21 passed in 25.10s
+
+=== CAUGHT M03_hpwl_sum_only_x_span ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+F
+=================================== FAILURES ===================================
+______________ test_hpwl_hand_calculation_and_high_degree_filter _______________
+
+    def test_hpwl_hand_calculation_and_high_degree_filter() -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        # Net 0 pins: (2.5, 5.0) and (8.0, 5.0) -> dx=5.5, dy=0.0
+        # Net 1 pins: (12.0, 6.0), (13.1, 6.0), (1.5, 5.0) -> dx=11.6, dy=1.0
+>       assert compute_hpwl(board, x, y) == pytest.approx(18.1, abs=1e-12)
+E       assert 17.1 == 18.1 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 17.1
+E         Expected: 18.1 ± 1.0e-12
+
+tests/test_board.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.36s
+
+=== CAUGHT M04_net_degree_cap_off ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+F
+=================================== FAILURES ===================================
+______________ test_hpwl_hand_calculation_and_high_degree_filter _______________
+
+    def test_hpwl_hand_calculation_and_high_degree_filter() -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        # Net 0 pins: (2.5, 5.0) and (8.0, 5.0) -> dx=5.5, dy=0.0
+        # Net 1 pins: (12.0, 6.0), (13.1, 6.0), (1.5, 5.0) -> dx=11.6, dy=1.0
+        assert compute_hpwl(board, x, y) == pytest.approx(18.1, abs=1e-12)
+    
+        # Add a 51-pin net; it must be ignored by max_net_degree=50.
+        big_comps = [
+            Component(i, "p", 1.0, 1.0, [(0.0, 0.0), (0.1, 0.0)], x=float(i), y=2.0)
+            for i in range(52)
+        ]
+        big_net = [(i, 0) for i in range(51)]
+        small_net = [(0, 0), (10, 0)]
+        b2 = Board(
+            width=100.0, height=10.0, components=big_comps, nets=[big_net, small_net]
+        )
+        xb = np.array([float(i) for i in range(52)])
+        yb = np.full(52, 2.0)
+>       assert compute_hpwl(b2, xb, yb) == pytest.approx(10.0, abs=1e-12)
+E       assert 60.0 == 10.0 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 60.0
+E         Expected: 10.0 ± 1.0e-12
+
+tests/test_board.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.11s
+
+=== CAUGHT M05_overlap_drop_clearance ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_pairwise_overlap_hand_cases
+.F
+=================================== FAILURES ===================================
+_______________________ test_pairwise_overlap_hand_cases _______________________
+
+    def test_pairwise_overlap_hand_cases() -> None:
+        # Two 2x2 components with clearance 0.2 -> inflated 2.2x2.2.
+        # At dx=2.1, dy=0.0: x overlap = 2.2 - 2.1 = 0.1, y overlap = 2.2 -> area = 0.22.
+        x = np.array([0.0, 2.1])
+        y = np.array([0.0, 0.0])
+        w = np.array([2.0, 2.0])
+        h = np.array([2.0, 2.0])
+>       assert pairwise_overlap_area_np(x, y, w, h, clearance=0.2) == pytest.approx(
+            0.22, abs=1e-12
+        )
+E       assert 0.0 == 0.22 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 0.22 ± 1.0e-12
+
+tests/test_board.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_pairwise_overlap_hand_cases - assert 0.0 == ...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 4.16s
+
+=== CAUGHT M06_overlap_double_count_diagonal ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_pairwise_overlap_hand_cases
+.F
+=================================== FAILURES ===================================
+_______________________ test_pairwise_overlap_hand_cases _______________________
+
+    def test_pairwise_overlap_hand_cases() -> None:
+        # Two 2x2 components with clearance 0.2 -> inflated 2.2x2.2.
+        # At dx=2.1, dy=0.0: x overlap = 2.2 - 2.1 = 0.1, y overlap = 2.2 -> area = 0.22.
+        x = np.array([0.0, 2.1])
+        y = np.array([0.0, 0.0])
+        w = np.array([2.0, 2.0])
+        h = np.array([2.0, 2.0])
+>       assert pairwise_overlap_area_np(x, y, w, h, clearance=0.2) == pytest.approx(
+            0.22, abs=1e-12
+        )
+E       assert 9.900000000000002 == 0.22 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 9.900000000000002
+E         Expected: 0.22 ± 1.0e-12
+
+tests/test_board.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_pairwise_overlap_hand_cases - assert 9.90000...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 4.51s
+
+=== CAUGHT M07_legality_ignore_fixed_motion ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
+..F
+=================================== FAILURES ===================================
+_______________________ test_legality_and_json_roundtrip _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-175/test_legality_and_json_roundtr0')
+
+    def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        rep = check_legality(board, x, y)
+        assert rep["geometrically_legal"] is True
+        assert rep["decoupling_violations"] == 0
+    
+        # Move cap away to violate decoupling without breaking hard placement legality.
+        rep_dec = check_legality(
+            board, np.array([2.0, 10.0, 17.5]), np.array([5.0, 5.0, 9.0])
+        )
+        assert rep_dec["geometrically_legal"] is True
+        assert rep_dec["decoupling_violations"] == 1
+    
+        # Move fixed component -> illegal.
+        rep_fix = check_legality(board, np.array([2.1, 10.0, 13.5]), y)
+>       assert rep_fix["geometrically_legal"] is False
+E       assert True is False
+
+tests/test_board.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert True is...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 2.52s
+
+=== CAUGHT M08_legality_ignore_keepouts ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
+..F
+=================================== FAILURES ===================================
+_______________________ test_legality_and_json_roundtrip _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-176/test_legality_and_json_roundtr0')
+
+    def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        rep = check_legality(board, x, y)
+        assert rep["geometrically_legal"] is True
+        assert rep["decoupling_violations"] == 0
+    
+        # Move cap away to violate decoupling without breaking hard placement legality.
+        rep_dec = check_legality(
+            board, np.array([2.0, 10.0, 17.5]), np.array([5.0, 5.0, 9.0])
+        )
+        assert rep_dec["geometrically_legal"] is True
+        assert rep_dec["decoupling_violations"] == 1
+    
+        # Move fixed component -> illegal.
+        rep_fix = check_legality(board, np.array([2.1, 10.0, 13.5]), y)
+        assert rep_fix["geometrically_legal"] is False
+        assert rep_fix["fixed_moved"] == pytest.approx(0.1, abs=1e-12)
+    
+        # Overlap keep-out -> illegal.
+        rep_ko = check_legality(
+            board, np.array([2.0, 10.0, 16.0]), np.array([5.0, 5.0, 2.0])
+        )
+>       assert rep_ko["geometrically_legal"] is False
+E       assert True is False
+
+tests/test_board.py:124: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert True is...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 2.53s
+
+=== CAUGHT M09_decoupling_ignore_ic_pin_offset ===
+exit_code=1
+failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
+..F
+=================================== FAILURES ===================================
+_______________________ test_legality_and_json_roundtrip _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-177/test_legality_and_json_roundtr0')
+
+    def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
+        board = _hand_board()
+        x = np.array([2.0, 10.0, 13.5])
+        y = np.array([5.0, 5.0, 6.0])
+        rep = check_legality(board, x, y)
+        assert rep["geometrically_legal"] is True
+>       assert rep["decoupling_violations"] == 0
+E       assert 1 == 0
+
+tests/test_board.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert 1 == 0
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 2.44s
+
+=== CAUGHT M10_generator_wrong_board_area_formula ===
+exit_code=1
+failing_node=FAILED tests/test_generator.py::test_generator_invariants[20-0.35]
+F
+=================================== FAILURES ===================================
+______________________ test_generator_invariants[20-0.35] ______________________
+
+n = 20, util = 0.35
+
+    @pytest.mark.parametrize("n,util", [(20, 0.35), (50, 0.35), (100, 0.60), (400, 0.35)])
+    def test_generator_invariants(n: int, util: float) -> None:
+        board = make_board(seed=11, n=n, utilisation=util)
+        assert len(board.components) == n
+    
+        comp_area = sum(c.width * c.height for c in board.components)
+        board_area = board.width * board.height
+>       assert comp_area / board_area == pytest.approx(util, rel=1e-12)
+E       assert 2.857142857142857 == 0.35 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 2.857142857142857
+E         Expected: 0.35 ± 1.0e-12
+
+tests/test_generator.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_generator.py::test_generator_invariants[20-0.35] - assert 2...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.22s
+
+=== CAUGHT M11_generator_ignore_seed ===
+exit_code=1
+failing_node=FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
+.....................F
+=================================== FAILURES ===================================
+_________ test_committed_defaults_keep_reviewed_tiny_instance_outputs __________
+
+    def test_committed_defaults_keep_reviewed_tiny_instance_outputs() -> None:
+        """Lock valid-input defaults so opt-in additions do not alter their outputs."""
+        board = make_board(seed=11, n=24, utilisation=0.35)
+    
+        gradient = run_gradient_placer(board, seed=1011)
+        assert gradient["iters_run"] == 260
+>       assert gradient["hpwl"] == pytest.approx(642.9918501856271, abs=1e-9)
+E       assert 602.3537341150171 == 642.9918501856271 ± 1.0e-09
+E         
+E         comparison failed
+E         Obtained: 602.3537341150171
+E         Expected: 642.9918501856271 ± 1.0e-09
+
+tests/test_defaults.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 21 passed in 20.55s
+
+=== CAUGHT M12_shuffle_noop ===
+exit_code=1
+failing_node=FAILED tests/test_generator.py::test_shuffle_connectivity_preserves_degrees_and_pin_counts
+.....F
+=================================== FAILURES ===================================
+__________ test_shuffle_connectivity_preserves_degrees_and_pin_counts __________
+
+    def test_shuffle_connectivity_preserves_degrees_and_pin_counts() -> None:
+        board = make_board(seed=9, n=120, utilisation=0.35)
+        shuf = shuffle_connectivity(board, seed=109)
+    
+        assert [len(net) for net in shuf.nets] == [len(net) for net in board.nets]
+    
+        orig_stubs = Counter(pin for net in board.nets for pin in net)
+        shuf_stubs = Counter(pin for net in shuf.nets for pin in net)
+        assert shuf_stubs == orig_stubs
+    
+        orig_comp_deg = Counter(cid for net in board.nets for cid, _ in net)
+        shuf_comp_deg = Counter(cid for net in shuf.nets for cid, _ in net)
+        assert shuf_comp_deg == orig_comp_deg
+    
+        for net in shuf.nets:
+            cids = [cid for cid, _ in net]
+            assert len(set(cids)) == len(cids)
+>       assert shuf.nets != board.nets
+E       AssertionError: assert [[(9, 0), (8, 0)], [(11, 0), (10, 0)], [(12, 0), (10, 6)], [(14, 0), (13, 0)], [(16, 0), (15, 0)], [(18, 0), (17, 0)], ...] != [[(9, 0), (8, 0)], [(11, 0), (10, 0)], [(12, 0), (10, 6)], [(14, 0), (13, 0)], [(16, 0), (15, 0)], [(18, 0), (17, 0)], ...]
+E        +  where [[(9, 0), (8, 0)], [(11, 0), (10, 0)], [(12, 0), (10, 6)], [(14, 0), (13, 0)], [(16, 0), (15, 0)], [(18, 0), (17, 0)], ...] = Board(width=63.31801819838827, height=63.31801819838828, components=[Component(comp_id=0, kind='hole', width=3.0, heig...t_degree=50, meta={'seed': 9, 'n': 120, 'target_utilisation': 0.35, 'n_fixed': 8, 'n_blocks': 7, 'shuffled_seed': 109}).nets
+E        +  and   [[(9, 0), (8, 0)], [(11, 0), (10, 0)], [(12, 0), (10, 6)], [(14, 0), (13, 0)], [(16, 0), (15, 0)], [(18, 0), (17, 0)], ...] = Board(width=63.31801819838827, height=63.31801819838828, components=[Component(comp_id=0, kind='hole', width=3.0, heig...dge_margin=0.5, max_net_degree=50, meta={'seed': 9, 'n': 120, 'target_utilisation': 0.35, 'n_fixed': 8, 'n_blocks': 7}).nets
+
+tests/test_generator.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_generator.py::test_shuffle_connectivity_preserves_degrees_and_pin_counts
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 5 passed in 2.82s
+
+=== CAUGHT M13_wa_wrong_neg_exponent_sign ===
+exit_code=1
+failing_node=FAILED tests/test_wirelength.py::test_smooth_wirelength_below_hpwl_and_converges_as_gamma_shrinks
+.F
+=================================== FAILURES ===================================
+_______ test_smooth_wirelength_below_hpwl_and_converges_as_gamma_shrinks _______
+
+    def test_smooth_wirelength_below_hpwl_and_converges_as_gamma_shrinks() -> None:
+        board = make_board(seed=5, n=30, utilisation=0.4)
+        nets = build_net_tensors(board, dtype=torch.float64)
+        rng = np.random.default_rng(23)
+        x0 = rng.uniform(2.0, board.width - 2.0, size=30)
+        y0 = rng.uniform(2.0, board.height - 2.0, size=30)
+        xt = torch.tensor(x0, dtype=torch.float64)
+        yt = torch.tensor(y0, dtype=torch.float64)
+    
+        hpwl = compute_hpwl(board, x0, y0)
+        assert exact_hpwl_torch(xt, yt, nets).item() == pytest.approx(hpwl, rel=1e-12)
+    
+        gammas = [5.0, 1.0, 0.2, 0.02, 0.001]
+        vals = [smooth_wirelength(xt, yt, nets, gamma=g).item() for g in gammas]
+        for v in vals:
+>           assert v <= hpwl + 1e-9
+E           assert nan <= (1187.9175857705955 + 1e-09)
+
+tests/test_wirelength.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wirelength.py::test_smooth_wirelength_below_hpwl_and_converges_as_gamma_shrinks
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 2.00s
+
+=== CAUGHT M14_wa_add_instead_of_subtract_min_branch ===
+exit_code=1
+failing_node=FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+F
+=================================== FAILURES ===================================
+_________ test_wirelength_gradient_matches_finite_differences_float64 __________
+
+    def test_wirelength_gradient_matches_finite_differences_float64() -> None:
+        board = make_board(seed=3, n=16, utilisation=0.35)
+        nets = build_net_tensors(board, dtype=torch.float64)
+        rng = np.random.default_rng(19)
+        x0 = rng.uniform(1.0, board.width - 1.0, size=16)
+        y0 = rng.uniform(1.0, board.height - 1.0, size=16)
+    
+        # Also include an exact coordinate tie to test tie stability.
+        x0[3] = x0[2] - board.components[3].pins[0][0] + board.components[2].pins[0][0]
+    
+        x = torch.tensor(x0, dtype=torch.float64, requires_grad=True)
+        y = torch.tensor(y0, dtype=torch.float64, requires_grad=True)
+        gamma = 1.25
+        val = smooth_wirelength(x, y, nets, gamma=gamma)
+        val.backward()
+        assert x.grad is not None and y.grad is not None
+        gx = x.grad.detach().numpy()
+        gy = y.grad.detach().numpy()
+    
+        eps = 1e-6
+        for i in range(16):
+            xp = x0.copy()
+            xm = x0.copy()
+            xp[i] += eps
+            xm[i] -= eps
+            fp = smooth_wirelength(
+                torch.tensor(xp, dtype=torch.float64),
+                torch.tensor(y0, dtype=torch.float64),
+                nets,
+                gamma,
+            ).item()
+            fm = smooth_wirelength(
+                torch.tensor(xm, dtype=torch.float64),
+                torch.tensor(y0, dtype=torch.float64),
+                nets,
+                gamma,
+            ).item()
+>           assert gx[i] == pytest.approx((fp - fm) / (2 * eps), rel=1e-7, abs=1e-7)
+E           assert np.float64(3.9466181633011392) == -2.0533818485546362 ± 2.1e-07
+E             
+E             comparison failed
+E             Obtained: 3.9466181633011392
+E             Expected: -2.0533818485546362 ± 2.1e-07
+
+tests/test_wirelength.py:49: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.97s
+
+=== CAUGHT M15_wa_drop_extrema_base_span ===
+exit_code=1
+failing_node=FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+F
+=================================== FAILURES ===================================
+_________ test_wirelength_gradient_matches_finite_differences_float64 __________
+
+    def test_wirelength_gradient_matches_finite_differences_float64() -> None:
+        board = make_board(seed=3, n=16, utilisation=0.35)
+        nets = build_net_tensors(board, dtype=torch.float64)
+        rng = np.random.default_rng(19)
+        x0 = rng.uniform(1.0, board.width - 1.0, size=16)
+        y0 = rng.uniform(1.0, board.height - 1.0, size=16)
+    
+        # Also include an exact coordinate tie to test tie stability.
+        x0[3] = x0[2] - board.components[3].pins[0][0] + board.components[2].pins[0][0]
+    
+        x = torch.tensor(x0, dtype=torch.float64, requires_grad=True)
+        y = torch.tensor(y0, dtype=torch.float64, requires_grad=True)
+        gamma = 1.25
+        val = smooth_wirelength(x, y, nets, gamma=gamma)
+        val.backward()
+        assert x.grad is not None and y.grad is not None
+        gx = x.grad.detach().numpy()
+        gy = y.grad.detach().numpy()
+    
+        eps = 1e-6
+        for i in range(16):
+            xp = x0.copy()
+            xm = x0.copy()
+            xp[i] += eps
+            xm[i] -= eps
+            fp = smooth_wirelength(
+                torch.tensor(xp, dtype=torch.float64),
+                torch.tensor(y0, dtype=torch.float64),
+                nets,
+                gamma,
+            ).item()
+            fm = smooth_wirelength(
+                torch.tensor(xm, dtype=torch.float64),
+                torch.tensor(y0, dtype=torch.float64),
+                nets,
+                gamma,
+            ).item()
+>           assert gx[i] == pytest.approx((fp - fm) / (2 * eps), rel=1e-7, abs=1e-7)
+E           assert np.float64(-2...3771830498614) == -0.10437718422906528 ± 1.0e-07
+E             
+E             comparison failed
+E             Obtained: -2.1043771830498614
+E             Expected: -0.10437718422906528 ± 1.0e-07
+
+tests/test_wirelength.py:49: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.06s
+
+=== CAUGHT M16_wa_omit_y_axis ===
+exit_code=1
+failing_node=FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+F
+=================================== FAILURES ===================================
+_________ test_wirelength_gradient_matches_finite_differences_float64 __________
+
+    def test_wirelength_gradient_matches_finite_differences_float64() -> None:
+        board = make_board(seed=3, n=16, utilisation=0.35)
+        nets = build_net_tensors(board, dtype=torch.float64)
+        rng = np.random.default_rng(19)
+        x0 = rng.uniform(1.0, board.width - 1.0, size=16)
+        y0 = rng.uniform(1.0, board.height - 1.0, size=16)
+    
+        # Also include an exact coordinate tie to test tie stability.
+        x0[3] = x0[2] - board.components[3].pins[0][0] + board.components[2].pins[0][0]
+    
+        x = torch.tensor(x0, dtype=torch.float64, requires_grad=True)
+        y = torch.tensor(y0, dtype=torch.float64, requires_grad=True)
+        gamma = 1.25
+        val = smooth_wirelength(x, y, nets, gamma=gamma)
+        val.backward()
+>       assert x.grad is not None and y.grad is not None
+E       assert (tensor([ 0.0573,  0.4261, -2.1044, -4.9433, -6.1519,  6.1956, 11.0887, -2.8230,\n        -4.7341,  4.5086,  4.0537, -3.0453, -5.4550,  2.4721,  1.4060, -0.9513],\n       dtype=torch.float64) is not None and None is not None)
+E        +  where tensor([ 0.0573,  0.4261, -2.1044, -4.9433, -6.1519,  6.1956, 11.0887, -2.8230,\n        -4.7341,  4.5086,  4.0537, -3.0453, -5.4550,  2.4721,  1.4060, -0.9513],\n       dtype=torch.float64) = tensor([ 8.5680, 17.6683,  5.9304,  4.5304,  6.5907, 13.9294, 15.0596, 10.6981,\n         6.6109, 17.4969, 17.7080,  8.8586,  8.3756, 12.0402, 13.8471, 12.1639],\n       dtype=torch.float64, requires_grad=True).grad
+E        +  and   None = tensor([ 8.7946,  8.9554, 12.6298, 17.5242,  1.8634,  2.6138, 14.7100,  9.2759,\n        14.9910, 10.7106,  9.3148, 18.1779,  7.6318, 12.6481, 10.7841,  2.9985],\n       dtype=torch.float64, requires_grad=True).grad
+
+tests/test_wirelength.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.00s
+
+=== CAUGHT M17_wa_drop_mean_shift_precision ===
+exit_code=1
+failing_node=FAILED tests/test_wirelength.py::test_stability_with_coordinates_near_1e4
+..F
+=================================== FAILURES ===================================
+___________________ test_stability_with_coordinates_near_1e4 ___________________
+
+    def test_stability_with_coordinates_near_1e4() -> None:
+        board = make_board(seed=8, n=24, utilisation=0.35)
+        rng = np.random.default_rng(31)
+        base_x = rng.uniform(1.0, 20.0, size=24)
+        base_y = rng.uniform(1.0, 20.0, size=24)
+        shift = 1.0e4
+    
+        # In float64, shifting coordinates by +1e4 leaves value and gradients unchanged.
+        nets64 = build_net_tensors(board, dtype=torch.float64)
+        xb64 = torch.tensor(base_x, dtype=torch.float64, requires_grad=True)
+        yb64 = torch.tensor(base_y, dtype=torch.float64, requires_grad=True)
+        wb64 = smooth_wirelength(xb64, yb64, nets64, gamma=0.05)
+        wb64.backward()
+    
+        xs64 = torch.tensor(base_x + shift, dtype=torch.float64, requires_grad=True)
+        ys64 = torch.tensor(base_y + shift, dtype=torch.float64, requires_grad=True)
+        ws64 = smooth_wirelength(xs64, ys64, nets64, gamma=0.05)
+        ws64.backward()
+        assert ws64.item() == pytest.approx(wb64.item(), rel=1e-10, abs=1e-10)
+        assert xs64.grad is not None and xb64.grad is not None
+        assert ys64.grad is not None and yb64.grad is not None
+        assert torch.allclose(xs64.grad, xb64.grad, rtol=1e-10, atol=1e-10)
+        assert torch.allclose(ys64.grad, yb64.grad, rtol=1e-10, atol=1e-10)
+    
+        # In float32 near 1e4, value and gradients stay finite and match float64.
+        nets32 = build_net_tensors(board, dtype=torch.float32)
+        xs32 = torch.tensor(base_x + shift, dtype=torch.float32, requires_grad=True)
+        ys32 = torch.tensor(base_y + shift, dtype=torch.float32, requires_grad=True)
+        ws32 = smooth_wirelength(xs32, ys32, nets32, gamma=0.05)
+        ws32.backward()
+        assert torch.isfinite(ws32)
+        assert xs32.grad is not None and ys32.grad is not None
+        assert torch.all(torch.isfinite(xs32.grad))
+        assert torch.all(torch.isfinite(ys32.grad))
+    
+        xref = xs32.detach().to(torch.float64).requires_grad_(True)
+        yref = ys32.detach().to(torch.float64).requires_grad_(True)
+        wref = smooth_wirelength(xref, yref, nets64, gamma=0.05)
+        wref.backward()
+        assert ws32.item() == pytest.approx(wref.item(), rel=1e-5, abs=1e-3)
+        assert xref.grad is not None and yref.grad is not None
+>       assert torch.allclose(xs32.grad.double(), xref.grad, rtol=1e-4, atol=1e-4)
+E       assert False
+E        +  where False = <built-in method allclose of type object at 0x10cf8df28>(tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64), tensor([-9.3317e-05,  1.6226e-02, -1.8519e-13, -4.0000e+00,  1.1567e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9901e+00,  2.0000e+00,\n         6.4328e+00, -1.0000e+00,  4.0000e+00, -8.5842e-13],\n       dtype=torch.float64), rtol=0.0001, atol=0.0001)
+E        +    where <built-in method allclose of type object at 0x10cf8df28> = torch.allclose
+E        +    and   tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64) = <built-in method double of Tensor object at 0x10f85f840>()
+E        +      where <built-in method double of Tensor object at 0x10f85f840> = tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...0e+00, -1.0000e+00, -2.9843e+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00]).double
+E        +        where tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...0e+00, -1.0000e+00, -2.9843e+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00]) = tensor([10018.1602, 10002.2861, 10013.7822, 10009.9785, 10013.8711, 10001.7539,\n        10001.9727, 10004.3545, 10019....10006.7422,\n        10001.3672, 10017.0068, 10018.0410, 10010.8340, 10013.0723, 10012.3115],\n       requires_grad=True).grad
+E        +    and   tensor([-9.3317e-05,  1.6226e-02, -1.8519e-13, -4.0000e+00,  1.1567e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9901e+00,  2.0000e+00,\n         6.4328e+00, -1.0000e+00,  4.0000e+00, -8.5842e-13],\n       dtype=torch.float64) = tensor([10018.1602, 10002.2861, 10013.7822, 10009.9785, 10013.8711, 10001.7539,\n        10001.9727, 10004.3545, 10019....0001.3672, 10017.0068, 10018.0410, 10010.8340, 10013.0723, 10012.3115],\n       dtype=torch.float64, requires_grad=True).grad
+
+tests/test_wirelength.py:133: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wirelength.py::test_stability_with_coordinates_near_1e4 - a...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 1.84s
+
+=== CAUGHT M18_overlap_penalty_wrong_triu_diagonal ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
+F
+=================================== FAILURES ===================================
+______________ test_overlap_area_hand_cases_and_chunk_invariance _______________
+
+    def test_overlap_area_hand_cases_and_chunk_invariance() -> None:
+        x = torch.tensor([0.0, 2.1], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([0.0, 0.0], dtype=torch.float64, requires_grad=True)
+        w_inf = torch.tensor([2.2, 2.2], dtype=torch.float64)
+        h_inf = torch.tensor([2.2, 2.2], dtype=torch.float64)
+        pen, area = chunked_overlap_penalty_and_area(x, y, w_inf, h_inf)
+        assert area.item() == pytest.approx(0.22, abs=1e-12)
+>       assert pen.item() == pytest.approx(0.22 / 2.2, abs=1e-12)
+E       assert 4.5 == 0.09999999999999999 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 4.5
+E         Expected: 0.09999999999999999 ± 1.0e-12
+
+tests/test_objectives.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.02s
+
+=== CAUGHT M19_overlap_area_wrong_triu_diagonal ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
+F
+=================================== FAILURES ===================================
+______________ test_overlap_area_hand_cases_and_chunk_invariance _______________
+
+    def test_overlap_area_hand_cases_and_chunk_invariance() -> None:
+        x = torch.tensor([0.0, 2.1], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([0.0, 0.0], dtype=torch.float64, requires_grad=True)
+        w_inf = torch.tensor([2.2, 2.2], dtype=torch.float64)
+        h_inf = torch.tensor([2.2, 2.2], dtype=torch.float64)
+        pen, area = chunked_overlap_penalty_and_area(x, y, w_inf, h_inf)
+>       assert area.item() == pytest.approx(0.22, abs=1e-12)
+E       assert 9.900000000000002 == 0.22 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 9.900000000000002
+E         Expected: 0.22 ± 1.0e-12
+
+tests/test_objectives.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.03s
+
+=== CAUGHT M20_overlap_clamped_interior_zero_grad ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_overlap_penalty_gradient_repels_even_when_passive_inside_bga
+.F
+=================================== FAILURES ===================================
+______ test_overlap_penalty_gradient_repels_even_when_passive_inside_bga _______
+
+    def test_overlap_penalty_gradient_repels_even_when_passive_inside_bga() -> None:
+        # Comp 0: 14x14 BGA at (10, 10); Comp 1: 1x0.5 cap inside at (11, 10.5).
+        x = torch.tensor([10.0, 11.0], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([10.0, 10.5], dtype=torch.float64, requires_grad=True)
+        w_inf = torch.tensor([14.2, 1.2], dtype=torch.float64)
+        h_inf = torch.tensor([14.2, 0.7], dtype=torch.float64)
+    
+        pen, area = chunked_overlap_penalty_and_area(x, y, w_inf, h_inf)
+        assert area.item() == pytest.approx(1.2 * 0.7, abs=1e-12)
+        pen.backward()
+        assert x.grad is not None and y.grad is not None
+        # Descent (-grad) pushes comp 1 right (+x) and up (+y), away from comp 0.
+>       assert x.grad[1].item() < 0.0
+E       assert 0.0 < 0.0
+E        +  where 0.0 = <built-in method item of Tensor object at 0x10dc5b8e0>()
+E        +    where <built-in method item of Tensor object at 0x10dc5b8e0> = tensor(0., dtype=torch.float64).item
+
+tests/test_objectives.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_overlap_penalty_gradient_repels_even_when_passive_inside_bga
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 2.27s
+
+=== CAUGHT M21_boundary_flip_sign ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+..F
+=================================== FAILURES ===================================
+_____________ test_boundary_keepout_and_decoupling_gradient_signs ______________
+
+    def test_boundary_keepout_and_decoupling_gradient_signs() -> None:
+        # Boundary: component 0 below xmin, component 1 above xmax.
+        x = torch.tensor([0.2, 19.9], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([5.0, 5.0], dtype=torch.float64, requires_grad=True)
+        xmin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        xmax = torch.tensor([19.0, 19.0], dtype=torch.float64)
+        ymin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        ymax = torch.tensor([9.0, 9.0], dtype=torch.float64)
+        bp = boundary_penalty(x, y, xmin, xmax, ymin, ymax)
+        # Violations: 0.8 -> 0.8 + 0.32 = 1.12; 0.9 -> 0.9 + 0.405 = 1.305 -> sum 2.425.
+>       assert bp.item() == pytest.approx(2.425, abs=1e-12)
+E       assert 393.025 == 2.425 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 393.025
+E         Expected: 2.425 ± 1.0e-12
+
+tests/test_objectives.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 2.19s
+
+=== CAUGHT M22_keepout_flip_penetration_sign ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+..F
+=================================== FAILURES ===================================
+_____________ test_boundary_keepout_and_decoupling_gradient_signs ______________
+
+    def test_boundary_keepout_and_decoupling_gradient_signs() -> None:
+        # Boundary: component 0 below xmin, component 1 above xmax.
+        x = torch.tensor([0.2, 19.9], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([5.0, 5.0], dtype=torch.float64, requires_grad=True)
+        xmin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        xmax = torch.tensor([19.0, 19.0], dtype=torch.float64)
+        ymin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        ymax = torch.tensor([9.0, 9.0], dtype=torch.float64)
+        bp = boundary_penalty(x, y, xmin, xmax, ymin, ymax)
+        # Violations: 0.8 -> 0.8 + 0.32 = 1.12; 0.9 -> 0.9 + 0.405 = 1.305 -> sum 2.425.
+        assert bp.item() == pytest.approx(2.425, abs=1e-12)
+        bp.backward()
+        assert x.grad is not None and y.grad is not None
+        assert x.grad[0].item() < 0.0  # pushes x[0] right toward xmin
+        assert x.grad[1].item() > 0.0  # pushes x[1] left toward xmax
+        assert torch.all(y.grad == 0.0)
+        bp_inside = boundary_penalty(
+            torch.tensor([5.0, 10.0], dtype=torch.float64),
+            y.detach(),
+            xmin,
+            xmax,
+            ymin,
+            ymax,
+        )
+        assert bp_inside.item() == 0.0
+    
+        # Keep-out at (10, 10) size (4, 4); comp at (11, 10) size (2, 2) -> push +x.
+        xk = torch.tensor([11.0], dtype=torch.float64, requires_grad=True)
+        yk = torch.tensor([10.0], dtype=torch.float64, requires_grad=True)
+        kp = keepout_penalty(
+            xk,
+            yk,
+            torch.tensor([2.0], dtype=torch.float64),
+            torch.tensor([2.0], dtype=torch.float64),
+            torch.tensor([10.0], dtype=torch.float64),
+            torch.tensor([10.0], dtype=torch.float64),
+            torch.tensor([4.0], dtype=torch.float64),
+            torch.tensor([4.0], dtype=torch.float64),
+        )
+        kp.backward()
+        assert xk.grad is not None
+>       assert xk.grad[0].item() < 0.0
+E       assert 0.0 < 0.0
+E        +  where 0.0 = <built-in method item of Tensor object at 0x111117930>()
+E        +    where <built-in method item of Tensor object at 0x111117930> = tensor(0., dtype=torch.float64).item
+
+tests/test_objectives.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 1.78s
+
+=== CAUGHT M23_decoupling_flip_excess_sign ===
+exit_code=1
+failing_node=FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+..F
+=================================== FAILURES ===================================
+_____________ test_boundary_keepout_and_decoupling_gradient_signs ______________
+
+    def test_boundary_keepout_and_decoupling_gradient_signs() -> None:
+        # Boundary: component 0 below xmin, component 1 above xmax.
+        x = torch.tensor([0.2, 19.9], dtype=torch.float64, requires_grad=True)
+        y = torch.tensor([5.0, 5.0], dtype=torch.float64, requires_grad=True)
+        xmin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        xmax = torch.tensor([19.0, 19.0], dtype=torch.float64)
+        ymin = torch.tensor([1.0, 1.0], dtype=torch.float64)
+        ymax = torch.tensor([9.0, 9.0], dtype=torch.float64)
+        bp = boundary_penalty(x, y, xmin, xmax, ymin, ymax)
+        # Violations: 0.8 -> 0.8 + 0.32 = 1.12; 0.9 -> 0.9 + 0.405 = 1.305 -> sum 2.425.
+        assert bp.item() == pytest.approx(2.425, abs=1e-12)
+        bp.backward()
+        assert x.grad is not None and y.grad is not None
+        assert x.grad[0].item() < 0.0  # pushes x[0] right toward xmin
+        assert x.grad[1].item() > 0.0  # pushes x[1] left toward xmax
+        assert torch.all(y.grad == 0.0)
+        bp_inside = boundary_penalty(
+            torch.tensor([5.0, 10.0], dtype=torch.float64),
+            y.detach(),
+            xmin,
+            xmax,
+            ymin,
+            ymax,
+        )
+        assert bp_inside.item() == 0.0
+    
+        # Keep-out at (10, 10) size (4, 4); comp at (11, 10) size (2, 2) -> push +x.
+        xk = torch.tensor([11.0], dtype=torch.float64, requires_grad=True)
+        yk = torch.tensor([10.0], dtype=torch.float64, requires_grad=True)
+        kp = keepout_penalty(
+            xk,
+            yk,
+            torch.tensor([2.0], dtype=torch.float64),
+            torch.tensor([2.0], dtype=torch.float64),
+            torch.tensor([10.0], dtype=torch.float64),
+            torch.tensor([10.0], dtype=torch.float64),
+            torch.tensor([4.0], dtype=torch.float64),
+            torch.tensor([4.0], dtype=torch.float64),
+        )
+        kp.backward()
+        assert xk.grad is not None
+        assert xk.grad[0].item() < 0.0
+    
+        # Decoupling: IC at (5, 5) with pin offset (1, 0) -> pin at (6, 5).
+        # Cap at (11, 5) -> distance 5.0 > d_max=3.0 -> gradient pulls cap left (grad > 0).
+        xd = torch.tensor([5.0, 11.0], dtype=torch.float64, requires_grad=True)
+        yd = torch.tensor([5.0, 5.0], dtype=torch.float64, requires_grad=True)
+        dp = decoupling_penalty(
+            xd,
+            yd,
+            torch.tensor([1], dtype=torch.long),
+            torch.tensor([0], dtype=torch.long),
+            torch.tensor([1.0], dtype=torch.float64),
+            torch.tensor([0.0], dtype=torch.float64),
+            torch.tensor([3.0], dtype=torch.float64),
+        )
+        dp.backward()
+        assert xd.grad is not None
+>       assert xd.grad[1].item() > 0.0  # -grad pulls cap left toward IC pin
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0.0 > 0.0
+E        +  where 0.0 = <built-in method item of Tensor object at 0x10d7b6c10>()
+E        +    where <built-in method item of Tensor object at 0x10d7b6c10> = tensor(0., dtype=torch.float64).item
+
+tests/test_objectives.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 1.82s
+
+=== CAUGHT M24_py_legaliser_drop_clearance ===
+exit_code=1
+failing_node=FAILED tests/test_legaliser_py.py::test_python_legaliser_satisfies_all_hard_constraints[30-0.35-1]
+F
+=================================== FAILURES ===================================
+_______ test_python_legaliser_satisfies_all_hard_constraints[30-0.35-1] ________
+
+n = 30, util = 0.35, seed = 1
+
+    @pytest.mark.parametrize("n,util,seed", [(30, 0.35, 1), (50, 0.60, 2), (80, 0.60, 3)])
+    def test_python_legaliser_satisfies_all_hard_constraints(
+        n: int, util: float, seed: int
+    ) -> None:
+        board = make_board(seed=seed, n=n, utilisation=util)
+        rng = np.random.default_rng(seed + 100)
+        # Test both random scattered start and adversarial all-collapsed-at-centre start.
+        for mode in ("random", "collapsed"):
+            if mode == "random":
+                x_in = rng.uniform(-5.0, board.width + 5.0, size=n)
+                y_in = rng.uniform(-5.0, board.height + 5.0, size=n)
+            else:
+                x_in = np.full(n, 0.5 * board.width)
+                y_in = np.full(n, 0.5 * board.height)
+    
+            lx, ly, ok, reason = legalise_python_detailed(board, x_in, y_in)
+            assert ok is True and reason == "ok"
+            rep = check_legality(board, lx, ly)
+>           assert rep["geometrically_legal"] is True
+E           assert False is True
+
+tests/test_legaliser_py.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_legaliser_py.py::test_python_legaliser_satisfies_all_hard_constraints[30-0.35-1]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.96s
+
+=== CAUGHT M25_py_legaliser_skip_keepouts ===
+exit_code=1
+failing_node=FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+.F
+=================================== FAILURES ===================================
+_______________ test_cpp_and_python_legaliser_parity[25-0.35-4] ________________
+
+n = 25, util = 0.35, seed = 4
+
+    @pytest.mark.parametrize(
+        "n,util,seed",
+        [(25, 0.35, 4), (50, 0.35, 5), (60, 0.60, 6), (100, 0.60, 7)],
+    )
+    def test_cpp_and_python_legaliser_parity(n: int, util: float, seed: int) -> None:
+        board = make_board(seed=seed, n=n, utilisation=util)
+        rng = np.random.default_rng(seed + 50)
+        for start_kind in ("random", "collapsed"):
+            if start_kind == "random":
+                tx = rng.uniform(-3.0, board.width + 3.0, size=n)
+                ty = rng.uniform(-3.0, board.height + 3.0, size=n)
+            else:
+                tx = np.full(n, 0.5 * board.width)
+                ty = np.full(n, 0.5 * board.height)
+    
+            px, py, p_ok = legalise_python(board, tx, ty)
+            cx, cy, c_ok = legalise_cpp(board, tx, ty)
+            assert c_ok is True and p_ok is True
+    
+            rep_c = check_legality(board, cx, cy)
+            rep_p = check_legality(board, px, py)
+            assert rep_c["geometrically_legal"] is True
+>           assert rep_p["geometrically_legal"] is True
+E           assert False is True
+
+tests/test_cpp_parity.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 2.15s
+
+=== CAUGHT M26_py_legaliser_smallest_first_order ===
+exit_code=1
+failing_node=FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+.F
+=================================== FAILURES ===================================
+_______________ test_cpp_and_python_legaliser_parity[25-0.35-4] ________________
+
+n = 25, util = 0.35, seed = 4
+
+    @pytest.mark.parametrize(
+        "n,util,seed",
+        [(25, 0.35, 4), (50, 0.35, 5), (60, 0.60, 6), (100, 0.60, 7)],
+    )
+    def test_cpp_and_python_legaliser_parity(n: int, util: float, seed: int) -> None:
+        board = make_board(seed=seed, n=n, utilisation=util)
+        rng = np.random.default_rng(seed + 50)
+        for start_kind in ("random", "collapsed"):
+            if start_kind == "random":
+                tx = rng.uniform(-3.0, board.width + 3.0, size=n)
+                ty = rng.uniform(-3.0, board.height + 3.0, size=n)
+            else:
+                tx = np.full(n, 0.5 * board.width)
+                ty = np.full(n, 0.5 * board.height)
+    
+            px, py, p_ok = legalise_python(board, tx, ty)
+            cx, cy, c_ok = legalise_cpp(board, tx, ty)
+            assert c_ok is True and p_ok is True
+    
+            rep_c = check_legality(board, cx, cy)
+            rep_p = check_legality(board, px, py)
+            assert rep_c["geometrically_legal"] is True
+            assert rep_p["geometrically_legal"] is True
+    
+            hpwl_c = compute_hpwl(board, cx, cy)
+            hpwl_p = compute_hpwl(board, px, py)
+>           assert hpwl_c == pytest.approx(hpwl_p, rel=1e-6)
+E           assert 1634.8292912385725 == 1568.88843913...6 ± 0.00156889
+E             
+E             comparison failed
+E             Obtained: 1634.8292912385725
+E             Expected: 1568.8884391381496 ± 0.00156889
+
+tests/test_cpp_parity.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 3.27s
+
+=== CAUGHT M27_quadratic_wrong_clique_weight ===
+exit_code=1
+failing_node=FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
+F
+=================================== FAILURES ===================================
+________________ test_quadratic_solve_three_component_hand_case ________________
+
+    def test_quadratic_solve_three_component_hand_case() -> None:
+        c0 = Component(
+            0, "conn", 2.0, 2.0, [(0.5, 0.0), (0.0, 0.0)], fixed=True, x=1.0, y=2.0
+        )
+        c1 = Component(
+            1, "ic", 2.0, 2.0, [(-1.0, 0.0), (1.0, 0.0)], fixed=False, x=0.0, y=0.0
+        )
+        c2 = Component(
+            2, "conn", 2.0, 2.0, [(-0.5, 0.0), (0.0, 0.0)], fixed=True, x=13.0, y=8.0
+        )
+        # Net 0 (w=1): (1.5, 2) to (x1-1, y1) -> (x1 - 2.5)^2 + (y1 - 2)^2
+        # Net 1 (w=1): (x1+1, y1) to (12.5, 8) -> (x1 - 11.5)^2 + (y1 - 8)^2
+        # Net 2 (w=0.5): 0.5 * ((x1 - 2.5)^2 + (x1 - 13.5)^2)
+        # Stationary point: 3*x1 = 22.0 -> x1 = 22/3, 3*y1 = 15.0 -> y1 = 5.0.
+        board = Board(
+            width=20.0,
+            height=12.0,
+            components=[c0, c1, c2],
+            nets=[[(0, 0), (1, 0)], [(1, 1), (2, 0)], [(0, 0), (1, 0), (2, 0)]],
+        )
+        qx, qy = solve_quadratic_unlegalised(board, reg=1e-12)
+        assert qx[0] == pytest.approx(1.0, abs=1e-12)
+        assert qx[2] == pytest.approx(13.0, abs=1e-12)
+>       assert qx[1] == pytest.approx(22.0 / 3.0, rel=1e-9, abs=1e-9)
+E       assert np.float64(7.4285714285736315) == 7.333333333333333 ± 7.3e-09
+E         
+E         comparison failed
+E         Obtained: 7.4285714285736315
+E         Expected: 7.333333333333333 ± 7.3e-09
+
+tests/test_baselines.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.72s
+
+=== CAUGHT M28_quadratic_flip_pin_offset_rhs ===
+exit_code=1
+failing_node=FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
+F
+=================================== FAILURES ===================================
+________________ test_quadratic_solve_three_component_hand_case ________________
+
+    def test_quadratic_solve_three_component_hand_case() -> None:
+        c0 = Component(
+            0, "conn", 2.0, 2.0, [(0.5, 0.0), (0.0, 0.0)], fixed=True, x=1.0, y=2.0
+        )
+        c1 = Component(
+            1, "ic", 2.0, 2.0, [(-1.0, 0.0), (1.0, 0.0)], fixed=False, x=0.0, y=0.0
+        )
+        c2 = Component(
+            2, "conn", 2.0, 2.0, [(-0.5, 0.0), (0.0, 0.0)], fixed=True, x=13.0, y=8.0
+        )
+        # Net 0 (w=1): (1.5, 2) to (x1-1, y1) -> (x1 - 2.5)^2 + (y1 - 2)^2
+        # Net 1 (w=1): (x1+1, y1) to (12.5, 8) -> (x1 - 11.5)^2 + (y1 - 8)^2
+        # Net 2 (w=0.5): 0.5 * ((x1 - 2.5)^2 + (x1 - 13.5)^2)
+        # Stationary point: 3*x1 = 22.0 -> x1 = 22/3, 3*y1 = 15.0 -> y1 = 5.0.
+        board = Board(
+            width=20.0,
+            height=12.0,
+            components=[c0, c1, c2],
+            nets=[[(0, 0), (1, 0)], [(1, 1), (2, 0)], [(0, 0), (1, 0), (2, 0)]],
+        )
+        qx, qy = solve_quadratic_unlegalised(board, reg=1e-12)
+        assert qx[0] == pytest.approx(1.0, abs=1e-12)
+        assert qx[2] == pytest.approx(13.0, abs=1e-12)
+>       assert qx[1] == pytest.approx(22.0 / 3.0, rel=1e-9, abs=1e-9)
+E       assert np.float64(8.166666666667277) == 7.333333333333333 ± 7.3e-09
+E         
+E         comparison failed
+E         Obtained: 8.166666666667277
+E         Expected: 7.333333333333333 ± 7.3e-09
+
+tests/test_baselines.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.57s
+
+=== CAUGHT M29_placer_ascent_on_wirelength ===
+exit_code=1
+failing_node=FAILED tests/test_placer.py::test_gradient_placer_produces_legal_placement_beating_random[0.35]
+F
+=================================== FAILURES ===================================
+______ test_gradient_placer_produces_legal_placement_beating_random[0.35] ______
+
+util = 0.35
+
+    @pytest.mark.parametrize("util", [0.35, 0.60])
+    def test_gradient_placer_produces_legal_placement_beating_random(util: float) -> None:
+        board = make_board(seed=25, n=60, utilisation=util)
+        rand_res = run_random_placement(board, seed=25)
+        grad_res = run_gradient_placer(
+            board,
+            seed=25,
+            config=PlacerConfig(max_iters=160),
+            device="cpu",
+        )
+        assert grad_res["legal_ok"] is True
+        assert grad_res["post_legality"]["geometrically_legal"] is True
+        assert grad_res["post_legality"]["component_overlap_area"] == 0.0
+        assert grad_res["post_legality"]["keepout_overlap_area"] == 0.0
+        assert grad_res["post_legality"]["boundary_violation"] == 0.0
+        assert grad_res["post_legality"]["fixed_moved"] == 0.0
+>       assert grad_res["hpwl"] < 0.70 * rand_res["hpwl"]
+E       assert 7941.161792559242 < (0.7 * 5197.668362544308)
+
+tests/test_placer.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_placer.py::test_gradient_placer_produces_legal_placement_beating_random[0.35]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.59s
+
+=== CAUGHT M30_stats_average_of_ratios_defect ===
+exit_code=1
+failing_node=FAILED tests/test_stats.py::test_paired_ratio_ci_hand_cases
+F
+=================================== FAILURES ===================================
+_______________________ test_paired_ratio_ci_hand_cases ________________________
+
+    def test_paired_ratio_ci_hand_cases() -> None:
+        # Constant proportional pairs a_i = 0.8 * b_i give 0.8 on every resample.
+        den = [100.0, 200.0, 300.0, 400.0, 500.0]
+        num = [80.0, 160.0, 240.0, 320.0, 400.0]
+        res = paired_ratio_ci(num, den, n_boot=2000, seed=12)
+        assert res["ratio"] == pytest.approx(0.8, abs=1e-12)
+        assert res["ratio_lo"] == pytest.approx(0.8, abs=1e-12)
+        assert res["ratio_hi"] == pytest.approx(0.8, abs=1e-12)
+        assert res["pct_change"] == pytest.approx(-20.0, abs=1e-12)
+    
+        # Two-point case: sum ratio = 240/300 = 0.80, resamples in {0.75, 0.80, 0.90}.
+        r2 = paired_ratio_ci([90.0, 150.0], [100.0, 200.0], n_boot=5000, seed=5)
+>       assert r2["ratio"] == pytest.approx(0.80, abs=1e-12)
+E       assert 0.825 == 0.8 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.825
+E         Expected: 0.8 ± 1.0e-12
+
+tests/test_stats.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stats.py::test_paired_ratio_ci_hand_cases - assert 0.825 ==...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.07s
+
+=== CAUGHT M31_stats_allow_degenerate_interval ===
+exit_code=1
+failing_node=FAILED tests/test_stats.py::test_mean_ci_and_interval_formatting
+..F
+=================================== FAILURES ===================================
+_____________________ test_mean_ci_and_interval_formatting _____________________
+
+    def test_mean_ci_and_interval_formatting() -> None:
+        s = mean_ci([10.0, 20.0], n_boot=4000, seed=3)
+        assert s["mean"] == pytest.approx(15.0, abs=1e-12)
+        assert s["lo"] == pytest.approx(10.0, abs=1e-12)
+        assert s["hi"] == pytest.approx(20.0, abs=1e-12)
+    
+        # Equal rounded endpoints collapse to a single number rather than [x, x].
+>       assert format_interval(1.234, 1.234, decimals=1, suffix="%") == "1.2%"
+E       AssertionError: assert '[1.2, 1.2]%' == '1.2%'
+E         
+E         - 1.2%
+E         + [1.2, 1.2]%
+
+tests/test_stats.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stats.py::test_mean_ci_and_interval_formatting - AssertionE...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 2.31s
+
+=== CAUGHT M32_cpp_legaliser_drop_clearance ===
+exit_code=1
+failing_node=FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+.F
+=================================== FAILURES ===================================
+_______________ test_cpp_and_python_legaliser_parity[25-0.35-4] ________________
+
+n = 25, util = 0.35, seed = 4
+
+    @pytest.mark.parametrize(
+        "n,util,seed",
+        [(25, 0.35, 4), (50, 0.35, 5), (60, 0.60, 6), (100, 0.60, 7)],
+    )
+    def test_cpp_and_python_legaliser_parity(n: int, util: float, seed: int) -> None:
+        board = make_board(seed=seed, n=n, utilisation=util)
+        rng = np.random.default_rng(seed + 50)
+        for start_kind in ("random", "collapsed"):
+            if start_kind == "random":
+                tx = rng.uniform(-3.0, board.width + 3.0, size=n)
+                ty = rng.uniform(-3.0, board.height + 3.0, size=n)
+            else:
+                tx = np.full(n, 0.5 * board.width)
+                ty = np.full(n, 0.5 * board.height)
+    
+            px, py, p_ok = legalise_python(board, tx, ty)
+            cx, cy, c_ok = legalise_cpp(board, tx, ty)
+            assert c_ok is True and p_ok is True
+    
+            rep_c = check_legality(board, cx, cy)
+            rep_p = check_legality(board, px, py)
+>           assert rep_c["geometrically_legal"] is True
+E           assert False is True
+
+tests/test_cpp_parity.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 2.14s
+
+=== CAUGHT M33_cpp_sa_accept_only_uphill_shifts ===
+exit_code=1
+failing_node=FAILED tests/test_sa.py::test_sa_fixed_moves_determinism_and_wallclock_budget
+..F
+=================================== FAILURES ===================================
+_____________ test_sa_fixed_moves_determinism_and_wallclock_budget _____________
+
+    def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
+        board = make_board(seed=18, n=50, utilisation=0.35)
+        r1 = run_simulated_annealing(board, seed=77, budget_sec=0.0, max_moves=8000)
+        r2 = run_simulated_annealing(board, seed=77, budget_sec=0.0, max_moves=8000)
+        assert np.allclose(r1["x"], r2["x"], rtol=0.0, atol=0.0)
+        assert np.allclose(r1["y"], r2["y"], rtol=0.0, atol=0.0)
+        assert r1["best_hpwl"] == r2["best_hpwl"]
+    
+        # Wall-clock budget check every 1000 moves stops cleanly and returns a legal board.
+        r_timed = run_simulated_annealing(board, seed=78, budget_sec=0.08)
+        assert r_timed["total_moves"] >= 1000
+        assert (
+            check_legality(board, r_timed["x"], r_timed["y"])["geometrically_legal"] is True
+        )
+    
+        # Pure shift moves (p_swap=0.0) must also lower HPWL substantially on their own.
+        r_shift = run_simulated_annealing(
+            board,
+            seed=79,
+            budget_sec=0.0,
+            max_moves=15000,
+            params=SAParams(c_t0=1.2, r_cool=3e-4, p_swap=0.0, s_scale=0.25),
+            use_decoupling=False,
+        )
+>       assert r_shift["best_hpwl"] < 0.85 * r_shift["initial_hpwl"]
+E       assert 3836.85147493967 < (0.85 * 3836.85147493967)
+
+tests/test_sa.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sa.py::test_sa_fixed_moves_determinism_and_wallclock_budget
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 3.24s
+
+=== CAUGHT M34_cpp_sa_skip_net_span_y_axis ===
+exit_code=1
+failing_node=FAILED tests/test_sa.py::test_sa_legality_improvement_and_best_tracking[40-0.35]
+F
+=================================== FAILURES ===================================
+___________ test_sa_legality_improvement_and_best_tracking[40-0.35] ____________
+
+n = 40, util = 0.35
+
+    @pytest.mark.parametrize("n,util", [(40, 0.35), (60, 0.60)])
+    def test_sa_legality_improvement_and_best_tracking(n: int, util: float) -> None:
+        board = make_board(seed=15, n=n, utilisation=util)
+        res = run_simulated_annealing(
+            board,
+            seed=99,
+            budget_sec=0.0,
+            max_moves=25000,
+            params=SAParams(
+                c_t0=1.5, r_cool=3e-4, p_swap=0.2, s_scale=0.25, dec_weight=0.0
+            ),
+            use_decoupling=False,
+        )
+        assert res["legal_ok"] is True
+        assert res["total_moves"] == 25000
+        assert res["accepted_moves"] > 0
+    
+        rep = check_legality(board, res["x"], res["y"])
+        assert res["post_legality"] == rep
+        assert rep["geometrically_legal"] is True
+        assert rep["component_overlap_area"] == 0.0
+        assert rep["keepout_overlap_area"] == 0.0
+        assert rep["boundary_violation"] == 0.0
+        assert rep["fixed_moved"] == 0.0
+    
+        # Incremental wirelength in C++ must match exact Python HPWL and beat random start.
+        exact = compute_hpwl(board, res["x"], res["y"])
+>       assert res["best_hpwl"] == pytest.approx(exact, rel=1e-10)
+E       assert 466.78596905187504 == 2181.550124645954 ± 2.2e-07
+E         
+E         comparison failed
+E         Obtained: 466.78596905187504
+E         Expected: 2181.550124645954 ± 2.2e-07
+
+tests/test_sa.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sa.py::test_sa_legality_improvement_and_best_tracking[40-0.35]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.14s
+

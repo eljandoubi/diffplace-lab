@@ -481,7 +481,9 @@ bool anneal_impl(
     double dec_weight,
     uint64_t seed, double budget_sec, int64_t max_moves,
     double c_t0, double r_cool, double p_swap, double s_scale,
-    double* out_x, double* out_y, double* stats_out
+    double* out_x, double* out_y,
+    double* final_out_x, double* final_out_y,
+    double* stats_out
 ) {
     auto t_start = std::chrono::steady_clock::now();
     std::mt19937_64 rng(seed);
@@ -518,12 +520,14 @@ bool anneal_impl(
     );
     bool legal_ok = legal_status == kLegalisationOk;
     if (legal_status != kLegalisationOk) {
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < 8; ++i) {
             stats_out[i] = 0.0;
         }
         for (int i = 0; i < n; ++i) {
             out_x[i] = 0.0;
             out_y[i] = 0.0;
+            final_out_x[i] = 0.0;
+            final_out_y[i] = 0.0;
         }
         return false;
     }
@@ -585,6 +589,12 @@ bool anneal_impl(
         stats_out[3] = 0.0;
         stats_out[4] = 0.0;
         stats_out[5] = elapsed;
+        stats_out[6] = cur_energy;
+        stats_out[7] = best_energy;
+        for (int i = 0; i < n; ++i) {
+            final_out_x[i] = cur_x[static_cast<size_t>(i)];
+            final_out_y[i] = cur_y[static_cast<size_t>(i)];
+        }
         return legal_ok;
     }
 
@@ -885,6 +895,8 @@ bool anneal_impl(
     for (int i = 0; i < n; ++i) {
         out_x[i] = best_x[static_cast<size_t>(i)];
         out_y[i] = best_y[static_cast<size_t>(i)];
+        final_out_x[i] = cur_x[static_cast<size_t>(i)];
+        final_out_y[i] = cur_y[static_cast<size_t>(i)];
     }
 
     double elapsed = std::chrono::duration<double>(
@@ -896,6 +908,8 @@ bool anneal_impl(
     stats_out[3] = static_cast<double>(total_moves);
     stats_out[4] = static_cast<double>(accepted_moves);
     stats_out[5] = elapsed;
+    stats_out[6] = cur_energy;
+    stats_out[7] = best_energy;
     return legal_ok;
 }
 
@@ -934,7 +948,9 @@ int diffplace_anneal(
     double dec_weight,
     uint64_t seed, double budget_sec, int64_t max_moves,
     double c_t0, double r_cool, double p_swap, double s_scale,
-    double* out_x, double* out_y, double* stats_out
+    double* out_x, double* out_y,
+    double* final_out_x, double* final_out_y,
+    double* stats_out
 ) {
     return anneal_impl(
         n, bw, bh, clearance, margin,
@@ -944,7 +960,7 @@ int diffplace_anneal(
         n_dec, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, dec_weight,
         seed, budget_sec, max_moves,
         c_t0, r_cool, p_swap, s_scale,
-        out_x, out_y, stats_out
+        out_x, out_y, final_out_x, final_out_y, stats_out
     ) ? 1 : 0;
 }
 

@@ -3,7 +3,13 @@
 import numpy as np
 import pytest
 
-from diffplace.board import Board, Component, check_legality, compute_hpwl
+from diffplace.board import (
+    Board,
+    Component,
+    check_legality,
+    compute_hpwl,
+    decoupling_distances,
+)
 from diffplace.generator import make_board
 from diffplace.sa import SAParams, run_simulated_annealing
 
@@ -66,6 +72,37 @@ def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
         use_decoupling=False,
     )
     assert r_shift["best_hpwl"] < 0.85 * r_shift["initial_hpwl"]
+
+
+def test_sa_incremental_energy_matches_full_recomputation() -> None:
+    board = make_board(seed=15, n=40, utilisation=0.35)
+    params = SAParams(c_t0=1.5, r_cool=3e-4, p_swap=0.2, s_scale=0.25)
+    result = run_simulated_annealing(
+        board,
+        seed=99,
+        budget_sec=0.0,
+        max_moves=8000,
+        params=params,
+        use_decoupling=True,
+    )
+
+    final_hpwl = compute_hpwl(board, result["final_x"], result["final_y"])
+    best_dist, limits = decoupling_distances(board, result["x"], result["y"])
+    final_dist, _ = decoupling_distances(board, result["final_x"], result["final_y"])
+    best_dec_cost = params.dec_weight * float(
+        np.sum(np.maximum(0.0, best_dist - limits))
+    )
+    final_dec_cost = params.dec_weight * float(
+        np.sum(np.maximum(0.0, final_dist - limits))
+    )
+
+    assert result["final_hpwl"] == pytest.approx(final_hpwl, rel=1e-10, abs=1e-9)
+    assert result["best_energy"] == pytest.approx(
+        result["best_hpwl"] + best_dec_cost, rel=1e-10, abs=1e-9
+    )
+    assert result["final_energy"] == pytest.approx(
+        final_hpwl + final_dec_cost, rel=1e-10, abs=1e-9
+    )
 
 
 def test_sa_rejects_invalid_fixed_geometry_before_moves() -> None:
