@@ -683,14 +683,14 @@ bool anneal_impl(
         if (max_moves > 0 && total_moves >= max_moves) {
             break;
         }
-        if (total_moves > 0 && (total_moves % 1000 == 0)) {
+        if (total_moves % 1000 == 0) {
             double elapsed = std::chrono::duration<double>(
                 std::chrono::steady_clock::now() - t_start
             ).count();
             if (budget_sec > 0.0 && elapsed >= budget_sec) {
                 break;
             }
-            if (budget_sec > 0.0) {
+            if (budget_sec > 0.0 && total_moves > 0) {
                 double rem_sec = std::max(1e-6, budget_sec - elapsed);
                 double sec_per_block = elapsed / (static_cast<double>(total_moves) / 1000.0);
                 double rem_blocks = std::max(1.0, rem_sec / std::max(sec_per_block, 1e-9));
@@ -699,7 +699,7 @@ bool anneal_impl(
                     alpha = std::min(0.9998, std::max(0.5, alpha));
                     temp = std::max(t_min, temp * alpha);
                 }
-            } else if (max_moves > 0) {
+            } else if (max_moves > 0 && total_moves > 0) {
                 double blocks_total = std::max(1.0, static_cast<double>(max_moves) / 1000.0);
                 double alpha = std::pow(r_cool, 1.0 / blocks_total);
                 temp = std::max(t_min, temp * alpha);

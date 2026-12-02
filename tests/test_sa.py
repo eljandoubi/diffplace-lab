@@ -61,6 +61,9 @@ def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
     assert (
         check_legality(board, r_timed["x"], r_timed["y"])["geometrically_legal"] is True
     )
+    expired = run_simulated_annealing(board, seed=80, budget_sec=1e-9)
+    assert expired["total_moves"] == 0
+    assert expired["legal_ok"] is True
 
     # Pure shift moves (p_swap=0.0) must also lower HPWL substantially on their own.
     r_shift = run_simulated_annealing(

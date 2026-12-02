@@ -468,6 +468,7 @@ def run_study_s2(
         gpu_tot_s: list[float] = []
         cpu_hpwls: list[float] = []
         gpu_hpwls: list[float] = []
+        instances: list[dict[str, Any]] = []
 
         try:
             for sd in seeds:
@@ -484,6 +485,17 @@ def run_study_s2(
                 gpu_tot_s.append(float(g_res["elapsed_sec"]))
                 cpu_hpwls.append(float(c_res["hpwl"]))
                 gpu_hpwls.append(float(g_res["hpwl"]))
+                instances.append(
+                    {
+                        "seed": sd,
+                        "cpu_sec_per_iter": float(c_res["sec_per_iter"]),
+                        "gpu_sec_per_iter": float(g_res["sec_per_iter"]),
+                        "cpu_total_sec": float(c_res["elapsed_sec"]),
+                        "gpu_total_sec": float(g_res["elapsed_sec"]),
+                        "cpu_hpwl": float(c_res["hpwl"]),
+                        "gpu_hpwl": float(g_res["hpwl"]),
+                    }
+                )
         except RuntimeError as exc:
             if "out of memory" in str(exc).lower():
                 if torch.cuda.is_available():
@@ -520,6 +532,7 @@ def run_study_s2(
                     if hasattr(os, "getloadavg")
                     else [0.0, 0.0, 0.0]
                 ),
+                "instances": instances,
             }
         )
         print(

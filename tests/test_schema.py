@@ -4,9 +4,11 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 from diffplace.placer import PlacerConfig
 from diffplace.sa import SAParams
-from diffplace.stats import paired_gain_ratio_ci
+from diffplace.stats import paired_gain_ratio_ci, paired_ratio_ci
 from diffplace.studies import (
     run_study_s1,
     run_study_s1b,
@@ -69,6 +71,9 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
         row["gradient_geometrically_legal"] and row["sa_geometrically_legal"]
         for row in s1b_out["cells"][0]["instances"]
     )
+    for row in s1b_out["cells"][0]["instances"]:
+        expected_overrun = (row["sa_sec"] - row["budget_sec"]) / row["budget_sec"]
+        assert row["sa_overrun_fraction"] == pytest.approx(expected_overrun)
 
     # Exercise S2 schema on CPU so CI validates it without requiring a GPU.
     s2_out = run_study_s2(
@@ -89,6 +94,16 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
         for variant in s3_out["cells"][0]["variants"]
         for row in variant["instances"]
     )
+    base = s3_out["cells"][0]["variants"][0]
+    for index, variant in enumerate(s3_out["cells"][0]["variants"]):
+        recomputed = paired_ratio_ci(
+            [row["hpwl"] for row in variant["instances"]],
+            [row["hpwl"] for row in base["instances"]],
+            seed=800 + index,
+        )
+        assert round(recomputed["pct_change"], 3) == variant["vs_default_pct"]
+        assert round(recomputed["pct_lo"], 3) == variant["vs_default_pct_lo"]
+        assert round(recomputed["pct_hi"], 3) == variant["vs_default_pct_hi"]
 
     s4_out = run_study_s4(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s4_out["study"] == "s4_constraints"

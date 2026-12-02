@@ -72,7 +72,7 @@ The table below is generated from `results/s1b_quadratic_equal_time.json`. It ra
 
 ### S2: CPU vs GPU scaling
 
-Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u = 0.35`, `80` fixed iterations per run, `5` seeds, load average `1.26` to `1.62` in `results/s2_gpu_scaling.json`).
+Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u = 0.35`, `80` fixed iterations per run, `5` seeds, load average `1.26` to `1.62` in `results/s2_gpu_scaling.json`). The crossover is log-linearly interpolated between measured sizes `200` and `400`. Per-iteration timing includes an `.item()` host synchronisation at every step, so it is an implementation timing rather than raw GPU kernel throughput.
 
 | N | CPU iter (ms) | GPU iter (ms) | Iter speedup (95% CI) | CPU total (s) | GPU total (s) | Total speedup (95% CI) |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -192,7 +192,7 @@ Here $x_{e,\max}$ and $x_{e,\min}$ are detached net extrema so float32 exponenti
 
 For the gradient placer, overlap and keep-out intersection products are divided by half the sum of the two minimum footprint dimensions. The boundary penalty has weight 2 inside the ramped $\lambda$ term. Decoupling uses $\sum (e + 0.5e^2)$ over excess distances $e$ with weight clipped to $[2.5, 25]$ from $\lambda$. The reported overlap ratio is recomputed on the coordinates after the final Adam step and before legalisation.
 
-The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock budget is checked every 1000 moves, and the best geometrically legal state is returned. The tuned SA decoupling term is $4\sum e$, so it has a different scale from the gradient penalty.
+The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock deadline is checked before the first 1000-move block and at each block boundary, and the best geometrically legal state is returned. The tuned SA decoupling term is $4\sum e$, so it has a different scale from the gradient penalty.
 
 ## Limits
 
@@ -200,7 +200,7 @@ The SA baseline runs in single-threaded C++17 starting from a legalised uniform 
 - Component orientations are fixed, so 90-degree and 180-degree package rotations are not explored by any method.
 - Wirelength uses half-perimeter bounding boxes without routing congestion, layer assignment, or via costs.
 - Pairwise overlap evaluation scales as $O(N^2)$ per iteration in chunks rather than $O(N \log N)$ electrostatic FFT density.
-- Five seeds per cell leave wide bootstrap intervals on effects smaller than about 2%.
+- Five instances per cell leave wide bootstrap intervals on effects smaller than about 2%. S1 ran on a loaded Mac. Raw per-seed paired timings are not available in the older committed S2 file.
 
 ## License
 
