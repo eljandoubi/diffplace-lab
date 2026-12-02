@@ -17,7 +17,7 @@ Committed before running the benchmark studies. Every threshold below is fixed i
 
 Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% bootstrap intervals):
 
-- H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. Two mechanisms drive this gap: $O(N^2)$ pairwise CPU iterations (`65.64 s` at $N=3200, u=0.35$) give the compiled C++17 annealer millions of $O(1)$ spatial-hash moves, and centre-pile initialisation locks in topological crossings during penalty ramping. Starting the gradient placer from the sparse quadratic solve instead (`init_quadratic` in S3 at $N=400$) lowers legal HPWL to `11824.3 mm` at $u=0.35$ (`14.3%` below `SA (1x)` at `13801.2 mm`) and `13638.0 mm` at $u=0.60$ (`21.1%` below `SA (1x)` at `17290.1 mm` and `12.5%` below `SA (4x)` at `15584.9 mm`).
+- H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. At $N=3200, u=0.35$, one gradient run takes `65.64 s`, while the compiled annealer uses the same measured wall-clock budget. S3 compares gradient start variants at a fixed iteration count, not at equal wall-clock time; its `init_quadratic` result does not test H1.
 - H2 (yes): For $N \le 100$, `SA (1x)` is never worse than the centre-started gradient placer: `+0.0%` (`[-7.2, 10.0]%`) at $N=50, u=0.35$, `+16.1%` (`[-2.2, 41.8]%`) at $N=100, u=0.35$, `+23.9%` (`[5.9, 41.6]%`) at $N=50, u=0.60$, and `+17.7%` (`[4.1, 34.3]%`) at $N=100, u=0.60$.
 - H3 (no overall; holds at $N \in \{200, 400\}$): At $u=0.60$, legalisation always raises gradient HPWL by well over `5%` (`+31.7%` to `+94.9%`). At $u=0.35$, the increase stays below `5%` at $N=200$ (`+2.7%`, `[0.8, 4.8]%`) and $N=400$ (`+4.5%`, `[1.8, 7.9]%`), but reaches `+5.8%` at $N=50$, `+12.7%` at $N=100$, and `+12.1%` to `+40.8%` for $N \ge 800$ where the 260-step cap stops above the $10^{-3}$ overlap ratio.
 - H4 (yes): On one `Linux-x86_64` host with an NVIDIA Tesla T4 GPU (`results/s2_gpu_scaling.json`, 80 fixed iterations), GPU iteration time is slower at $N=50$ (`7.63 ms` vs `3.20 ms`, `0.42x`, `[0.40, 0.44]x`), crosses 1 CPU thread at $N = 362.9$ (`364.2` for end-to-end solve time), and reaches `9.42x` (`[8.25, 10.47]x`) at $N=1600$, `16.80x` at $N=3200$, and `20.04x` at $N=6400$. End-to-end speedup plateaus at `5.15x` to `5.85x` for $N \ge 1600$ because sequential C++ CPU legalisation dominates once GPU iterations shrink.
@@ -48,6 +48,27 @@ Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `
 ![Equal wall-clock HPWL ratio](results/fig_s1_hpwl.png)
 
 ![Legalised N=100 board layouts](results/fig_layout_n100.png)
+
+### S1b: Quadratic-start equal-time comparison
+
+S1b is exploratory, not pre-registered. It keeps the S1 boards and seeds, starts the gradient placer from the sparse quadratic solve, and gives SA the measured wall-clock of each gradient run. H1 keeps its verdict for the committed default start.
+
+The table below is generated from `results/s1b_quadratic_equal_time.json`.
+
+| Util | N | Quadratic grad HPWL | SA HPWL | Gradient vs SA (95% CI) | Grad time (s) | SA overrun (max) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.35 | 50 | 1292.6 | 1241.6 | +4.1% ([-8.5, 17.7]%) | 0.346 | 0.0% |
+| 0.35 | 100 | 2441.7 | 2468.1 | -1.1% ([-7.8, 5.3]%) | 0.530 | 0.0% |
+| 0.35 | 200 | 5215.3 | 5191.9 | +0.5% ([-6.0, 8.0]%) | 0.627 | 0.2% |
+| 0.35 | 400 | 11824.3 | 13829.4 | -14.5% ([-18.8, -10.8]%) | 1.073 | 0.0% |
+| 0.35 | 800 | 27648.5 | 29656.7 | -6.8% ([-11.9, -2.4]%) | 2.206 | 0.0% |
+| 0.35 | 1600 | 72310.3 | 58584.1 | +23.4% ([18.3, 29.3]%) | 12.266 | 0.0% |
+| 0.60 | 50 | 1753.7 | 1455.2 | +20.5% ([8.5, 33.6]%) | 0.557 | 0.0% |
+| 0.60 | 100 | 3161.3 | 2982.1 | +6.0% ([-3.9, 18.4]%) | 0.595 | 0.0% |
+| 0.60 | 200 | 6154.4 | 6850.2 | -10.2% ([-16.7, -3.7]%) | 0.845 | 0.0% |
+| 0.60 | 400 | 13637.9 | 17171.8 | -20.6% ([-29.2, -11.1]%) | 1.289 | 0.0% |
+| 0.60 | 800 | 35754.8 | 37780.6 | -5.4% ([-30.0, 35.4]%) | 4.053 | 0.2% |
+| 0.60 | 1600 | 105953.4 | 73744.4 | +43.7% ([14.8, 80.3]%) | 12.269 | 0.0% |
 
 ### S2: CPU vs GPU scaling
 

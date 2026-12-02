@@ -12,6 +12,7 @@ import torch
 from diffplace.sa import SAParams
 from diffplace.studies import (
     run_study_s1,
+    run_study_s1b,
     run_study_s2,
     run_study_s3,
     run_study_s4,
@@ -47,13 +48,18 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--only",
-        choices=["s1", "s2", "s3", "s4", "s5", "cpu_ablations", "all"],
+        choices=["s1", "s1b", "s2", "s3", "s4", "s5", "cpu_ablations", "all"],
         default="all",
     )
     parser.add_argument(
         "--s1-sizes",
         type=str,
         default="50,100,200,400,800,1600,3200",
+    )
+    parser.add_argument(
+        "--s1b-sizes",
+        type=str,
+        default="50,100,200,400,800,1600",
     )
     parser.add_argument(
         "--s2-sizes",
@@ -71,6 +77,7 @@ def main() -> None:
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     s1_sizes = [int(s) for s in args.s1_sizes.split(",") if s.strip()]
+    s1b_sizes = [int(s) for s in args.s1b_sizes.split(",") if s.strip()]
     s2_sizes = [int(s) for s in args.s2_sizes.split(",") if s.strip()]
     res_dir: Path = args.results_dir
 
@@ -94,6 +101,17 @@ def main() -> None:
         _write_json(res_dir / "s1_equal_time.json", s1_out)
         if layout_out is not None:
             _write_json(res_dir / "layout_n100.json", layout_out)
+
+    if args.only in ("s1b", "cpu_ablations", "all"):
+        _write_json(
+            res_dir / "s1b_quadratic_equal_time.json",
+            run_study_s1b(
+                sizes=s1b_sizes,
+                utilisations=[0.35, 0.60],
+                seeds=seeds,
+                sa_params=_load_sa_params(res_dir),
+            ),
+        )
 
     if args.only in ("s2", "all"):
         if not torch.cuda.is_available():

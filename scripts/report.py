@@ -40,6 +40,29 @@ def format_s1_table(s1: dict) -> str:
     return "\n".join(lines)
 
 
+def format_s1b_table(s1b: dict) -> str:
+    """Render the exploratory quadratic-start equal-time S1b table."""
+    hdr = (
+        "| Util | N | Quadratic grad HPWL | SA HPWL | Gradient vs SA (95% CI) "
+        "| Grad time (s) | SA overrun (max) |"
+    )
+    lines = [hdr, "|---:|---:|---:|---:|---:|---:|---:|"]
+    for cell in s1b["cells"]:
+        ratio = cell["gradient_vs_sa"]
+        ci_str = format_interval(
+            ratio["pct_lo"], ratio["pct_hi"], decimals=1, suffix="%"
+        )
+        lines.append(
+            f"| {cell['utilisation']:.2f} | {cell['n']} "
+            f"| {cell['gradient_mean_hpwl']:.1f} "
+            f"| {cell['sa_mean_hpwl']:.1f} "
+            f"| {ratio['pct_change']:+.1f}% ({ci_str}) "
+            f"| {cell['gradient_mean_sec']:.3f} "
+            f"| {100.0 * cell['max_sa_overrun_fraction']:.1f}% |"
+        )
+    return "\n".join(lines)
+
+
 def format_s2_table(s2: dict) -> str:
     """Render Markdown table for Study S2 CPU vs GPU scaling."""
     hdr = (
@@ -146,6 +169,12 @@ def render_all(results_dir: Path) -> str:
         sections.append(
             "### S1: Equal wall-clock quality\n\n"
             + format_s1_table(json.loads(p1.read_text()))
+        )
+    p1b = results_dir / "s1b_quadratic_equal_time.json"
+    if p1b.exists():
+        sections.append(
+            "### S1b: Quadratic-start equal-time comparison\n\n"
+            + format_s1b_table(json.loads(p1b.read_text()))
         )
     p2 = results_dir / "s2_gpu_scaling.json"
     if p2.exists():

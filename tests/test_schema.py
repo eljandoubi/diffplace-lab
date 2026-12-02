@@ -8,6 +8,7 @@ from diffplace.placer import PlacerConfig
 from diffplace.sa import SAParams
 from diffplace.studies import (
     run_study_s1,
+    run_study_s1b,
     run_study_s2,
     run_study_s3,
     run_study_s4,
@@ -54,6 +55,20 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
         for m_name in ("random", "quadratic", "sa_1x", "sa_4x", "grad"):
             assert c["methods"][m_name]["legal_rate"] == 1.0
 
+    s1b_out = run_study_s1b(
+        sizes=[20],
+        utilisations=[0.35],
+        seeds=[1, 2],
+        sa_params=SAParams(),
+        placer_cfg=fast_cfg,
+    )
+    assert s1b_out["study"] == "s1b_quadratic_equal_time"
+    assert s1b_out["exploratory"] is True
+    assert all(
+        row["gradient_geometrically_legal"] and row["sa_geometrically_legal"]
+        for row in s1b_out["cells"][0]["instances"]
+    )
+
     # Exercise S2 schema on CPU so CI validates it without requiring a GPU.
     s2_out = run_study_s2(
         sizes=[20, 30],
@@ -78,6 +93,7 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     assert "shuffled_over_structured_gain_ratio" in s5_out["cells"][0]
 
     (tmp_path / "s1_equal_time.json").write_text(json.dumps(s1_out))
+    (tmp_path / "s1b_quadratic_equal_time.json").write_text(json.dumps(s1b_out))
     (tmp_path / "s2_gpu_scaling.json").write_text(json.dumps(s2_out))
     (tmp_path / "s3_ablations.json").write_text(json.dumps(s3_out))
     (tmp_path / "s4_constraints.json").write_text(json.dumps(s4_out))
@@ -86,5 +102,6 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     rep_mod = _load_report_module()
     md = rep_mod.render_all(tmp_path)
     assert "S1: Equal wall-clock quality" in md
+    assert "S1b: Quadratic-start equal-time comparison" in md
     assert "S5: Shuffled connectivity control" in md
     assert "\u2014" not in md and "\u2013" not in md

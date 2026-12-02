@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import platform
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 
 import numpy as np
@@ -296,6 +296,116 @@ def run_study_s1(
         "cells": cells,
     }
     return result, layout_snapshot
+
+
+def run_study_s1b(
+    sizes: list[int],
+    utilisations: list[float],
+    seeds: list[int],
+    sa_params: SAParams,
+    placer_cfg: PlacerConfig | None = None,
+) -> dict[str, Any]:
+    """Compare quadratic-start gradient placement with time-matched SA."""
+    torch.set_num_threads(1)
+    _warmup_kernels()
+    base_cfg = placer_cfg if placer_cfg is not None else PlacerConfig()
+    p_cfg = replace(base_cfg, init_mode="quadratic")
+    cells: list[dict[str, Any]] = []
+
+    for util in utilisations:
+        for n in sizes:
+            grad_hpwls: list[float] = []
+            sa_hpwls: list[float] = []
+            grad_secs: list[float] = []
+            sa_secs: list[float] = []
+            overrun_fractions: list[float] = []
+            instances: list[dict[str, Any]] = []
+
+            for sd in seeds:
+                board = make_board(seed=sd, n=n, utilisation=util)
+                grad = run_gradient_placer(
+                    board, seed=sd + 1000, config=p_cfg, device="cpu"
+                )
+                grad_leg = check_legality(board, grad["x"], grad["y"])
+                if not grad["legal_ok"] or not grad_leg["legal"]:
+                    raise RuntimeError(
+                        f"S1b gradient placement failed hard legality for seed {sd}, "
+                        f"N={n}, utilisation={util}."
+                    )
+
+                budget = float(grad["elapsed_sec"])
+                sa = run_simulated_annealing(
+                    board, seed=sd + 2000, budget_sec=budget, params=sa_params
+                )
+                sa_leg = check_legality(board, sa["x"], sa["y"])
+                if not sa["legal_ok"] or not sa_leg["legal"]:
+                    raise RuntimeError(
+                        f"S1b SA placement failed hard legality for seed {sd}, "
+                        f"N={n}, utilisation={util}."
+                    )
+
+                grad_hpwl = compute_hpwl(board, grad["x"], grad["y"])
+                sa_hpwl = compute_hpwl(board, sa["x"], sa["y"])
+                grad_hpwls.append(grad_hpwl)
+                sa_hpwls.append(sa_hpwl)
+                grad_secs.append(budget)
+                sa_secs.append(float(sa["elapsed_sec"]))
+                overrun_fractions.append(
+                    (float(sa["elapsed_sec"]) - budget) / max(budget, 1e-12)
+                )
+                instances.append(
+                    {
+                        "seed": sd,
+                        "budget_sec": budget,
+                        "gradient_hpwl": grad_hpwl,
+                        "sa_hpwl": sa_hpwl,
+                        "gradient_sec": budget,
+                        "sa_sec": float(sa["elapsed_sec"]),
+                        "sa_overrun_fraction": overrun_fractions[-1],
+                        "gradient_geometrically_legal": bool(grad_leg["legal"]),
+                        "sa_geometrically_legal": bool(sa_leg["legal"]),
+                        "gradient_decoupling_violations": int(
+                            grad_leg["decoupling_violations"]
+                        ),
+                        "sa_decoupling_violations": int(
+                            sa_leg["decoupling_violations"]
+                        ),
+                    }
+                )
+
+            ratio = paired_ratio_ci(grad_hpwls, sa_hpwls, seed=1100 + n)
+            cells.append(
+                {
+                    "n": n,
+                    "utilisation": util,
+                    "n_seeds": len(seeds),
+                    "gradient_mean_hpwl": float(np.mean(grad_hpwls)),
+                    "sa_mean_hpwl": float(np.mean(sa_hpwls)),
+                    "gradient_vs_sa": ratio,
+                    "gradient_mean_sec": float(np.mean(grad_secs)),
+                    "sa_mean_sec": float(np.mean(sa_secs)),
+                    "mean_sa_overrun_fraction": float(np.mean(overrun_fractions)),
+                    "max_sa_overrun_fraction": float(np.max(overrun_fractions)),
+                    "instances": instances,
+                }
+            )
+            print(
+                f"[S1b] completed util={util:.2f} N={n}: "
+                f"gradient_vs_sa={ratio['pct_change']:+.1f}%",
+                flush=True,
+            )
+
+    return {
+        "study": "s1b_quadratic_equal_time",
+        "exploratory": True,
+        "sizes": sizes,
+        "utilisations": utilisations,
+        "seeds": seeds,
+        "sa_params": asdict(sa_params),
+        "placer_config": asdict(p_cfg),
+        "meta": machine_metadata(include_cuda=False),
+        "cells": cells,
+    }
 
 
 def _interpolate_crossover(sizes: list[int], speedups: list[float]) -> float | None:
