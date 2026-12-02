@@ -1,0 +1,37 @@
+{
+  "study": "timing_boundary",
+  "meta": {
+    "os_arch": "Darwin-arm64",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "torch_num_threads": 1,
+    "loadavg_1_5_15": [
+      13.79,
+      11.66,
+      12.46
+    ]
+  },
+  "load_average_at_end": [
+    13.794921875,
+    11.66015625,
+    12.45947265625
+  ],
+  "rows": [
+    {
+      "n": 400,
+      "seed": 1,
+      "gradient_inner_sec": 1.8629093330018804,
+      "gradient_outer_sec": 1.867147290999128,
+      "sa_inner_sec": 1.862951917,
+      "sa_outer_sec": 1.8651497090031626
+    },
+    {
+      "n": 3200,
+      "seed": 1,
+      "gradient_inner_sec": 39.73447129199849,
+      "gradient_outer_sec": 39.89923958399959,
+      "sa_inner_sec": 39.735420333,
+      "sa_outer_sec": 39.861700417000975
+    }
+  ]
+}
