@@ -312,7 +312,7 @@ def _run_pytest_with_error_retry(
 def _pytest_output(result: subprocess.CompletedProcess[str]) -> str:
     """Return combined pytest output with machine specific paths generalised."""
     text = f"{result.stdout}{result.stderr}"
-    text = re.sub(r"/private/var/folders/[\w/]+/T/", "/tmp/", text)
+    text = re.sub(r"(?:/private)?/var/folders/[\w/]+/T/", "/tmp/", text)
     return re.sub(r"pytest-of-\w+", "pytest-of-user", text)
 
 

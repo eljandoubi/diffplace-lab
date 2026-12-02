@@ -19,3 +19,12 @@ def test_failure_log_hides_machine_specific_paths() -> None:
     )
     text = _load_script()._pytest_output(result)
     assert text == "tmp_path = PosixPath('/tmp/pytest-of-user/pytest-3/t0')\n"
+
+
+def test_failure_log_hides_the_temp_folder_of_tracebacks() -> None:
+    folder = "/var/folders/ab/cd_ef/T/diffplace_mut_x1/src/diffplace/sa.py"
+    result = subprocess.CompletedProcess(
+        args=[], returncode=1, stdout=f"{folder}:105: IndexError\n", stderr=""
+    )
+    text = _load_script()._pytest_output(result)
+    assert text == "/tmp/diffplace_mut_x1/src/diffplace/sa.py:105: IndexError\n"
