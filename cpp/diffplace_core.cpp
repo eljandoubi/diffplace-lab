@@ -1108,6 +1108,23 @@ int diffplace_anneal(
     double* final_out_x, double* final_out_y,
     double* stats_out
 ) {
+    bool bad_rule = false;
+    for (int r = 0; r < n_dec && !bad_rule; ++r) {
+        bad_rule = dec_cap[r] < 0 || dec_cap[r] >= n || dec_ic[r] < 0 || dec_ic[r] >= n;
+    }
+    bool no_stop = std::isnan(budget_sec) || (budget_sec <= 0.0 && max_moves <= 0);
+    if (n < 0 || n_dec < 0 || bad_rule || no_stop) {
+        for (int i = 0; i < 8; ++i) {
+            stats_out[i] = 0.0;
+        }
+        for (int i = 0; i < n; ++i) {
+            out_x[i] = 0.0;
+            out_y[i] = 0.0;
+            final_out_x[i] = 0.0;
+            final_out_y[i] = 0.0;
+        }
+        return 0;
+    }
     return anneal_impl(
         n, bw, bh, clearance, margin,
         w, h, fixed, x0, y0,

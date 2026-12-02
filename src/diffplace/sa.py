@@ -23,6 +23,18 @@ class SAParams:
     dec_weight: float = 4.0
 
 
+def _validate_decoupling(board: Board) -> None:
+    """Reject rules that would index outside the component and pin arrays."""
+    count = len(board.components)
+    for rule in board.decoupling:
+        if not (0 <= rule.cap_id < count and 0 <= rule.ic_id < count):
+            raise ValueError("A decoupling rule names a component outside the board")
+        if not 0 <= rule.ic_pin < len(board.components[rule.ic_id].pins):
+            raise ValueError("A decoupling rule names a pin the component lacks")
+        if not np.isfinite(rule.d_max) or rule.d_max <= 0.0:
+            raise ValueError("A decoupling distance must be finite and positive")
+
+
 def run_simulated_annealing(
     board: Board,
     seed: int,
@@ -32,6 +44,10 @@ def run_simulated_annealing(
     use_decoupling: bool = True,
 ) -> dict[str, Any]:
     """Run C++ simulated annealing from a legalised random start within budget_sec."""
+    if not np.isfinite(budget_sec) or (budget_sec <= 0.0 and max_moves <= 0):
+        raise ValueError("Give a finite budget_sec above 0 or a positive max_moves")
+    if use_decoupling:
+        _validate_decoupling(board)
     cfg = params if params is not None else SAParams()
     n = len(board.components)
     out_x = np.zeros(n, dtype=np.float64)
