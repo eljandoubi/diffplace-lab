@@ -227,12 +227,12 @@ def run_study_s1(
                 if layout_snapshot is None and n == 100 and abs(util - 0.35) < 1e-6:
                     layout_snapshot = {
                         "board": board_to_dict(board),
-                        "grad_x": [round(float(v), 4) for v in g_res["x"]],
-                        "grad_y": [round(float(v), 4) for v in g_res["y"]],
-                        "grad_hpwl": round(inst_hpwls["grad"], 3),
-                        "sa_1x_x": [round(float(v), 4) for v in sa1_res["x"]],
-                        "sa_1x_y": [round(float(v), 4) for v in sa1_res["y"]],
-                        "sa_1x_hpwl": round(inst_hpwls["sa_1x"], 3),
+                        "grad_x": [float(v) for v in g_res["x"]],
+                        "grad_y": [float(v) for v in g_res["y"]],
+                        "grad_hpwl": float(inst_hpwls["grad"]),
+                        "sa_1x_x": [float(v) for v in sa1_res["x"]],
+                        "sa_1x_y": [float(v) for v in sa1_res["y"]],
+                        "sa_1x_hpwl": float(inst_hpwls["sa_1x"]),
                         "meta": machine_metadata(include_cuda=False),
                     }
 

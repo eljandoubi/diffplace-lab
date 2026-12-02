@@ -172,7 +172,7 @@ python3 scripts/plot_figures.py --results-dir results/linux_gpu
 python3 scripts/report.py --results-dir results/linux_gpu
 ```
 
-The headline SA tuning in `results/sa_tuning.json` ran on a `Linux-x86_64` VM CPU at final load averages `1.26`, `0.85`, and `0.46`. The annealer rescales its cooling over elapsed and remaining budget, so `r_cool=2e-4` is a final-to-initial temperature ratio rather than a machine-specific move interval.
+The headline SA tuning in `results/sa_tuning.json` ran on a `Linux-x86_64` VM CPU at final load averages `1.26`, `0.85`, and `0.46`. The annealer rescales its cooling over elapsed and remaining budget, so `r_cool=2e-4` is a final-to-initial temperature ratio rather than a machine-specific move interval. New layout snapshots store full float precision; the committed `results/layout_n100.json` remains the original four-decimal S1 artifact and is not a fixed-movement round-trip file.
 
 ## Method notes
 
@@ -182,7 +182,7 @@ $$\text{HPWL}(x, y) = \sum_{e \in E} \left( \max_{p \in e} x_p - \min_{p \in e} 
 
 where $x_p = x_{i(p)} + dx_p$ and $y_p = y_{i(p)} + dy_p$.
 
-Hard constraints require zero pairwise overlap after inflating each component by half the clearance $c = 0.2\text{ mm}$ per side, containment inside board edge margins ($0.5\text{ mm}$), zero overlap with rectangular keep-out zones, and zero motion of fixed connectors and mounting holes. Decoupling rules specify pairs `(capacitor, IC pin)` with maximum Euclidean distance $d_{\max} = 3.0\text{ mm}$; both the gradient placer and SA treat excess distance above $d_{\max}$ as a soft penalty during search, and final violation counts are checked on legalised outputs.
+Hard constraints require zero pairwise overlap after inflating each component by half the clearance $c = 0.2\text{ mm}$ per side, containment inside board edge margins ($0.5\text{ mm}$), zero overlap with rectangular keep-out zones, and zero motion of fixed connectors and mounting holes. The native legaliser rejects exact boundary contact with a keep-out, while the area-based verifier accepts zero-area contact. Decoupling rules specify pairs `(capacitor, IC pin)` with maximum Euclidean distance $d_{\max} = 3.0\text{ mm}$; both the gradient placer and SA treat excess distance above $d_{\max}$ as a soft penalty during search, and final violation counts are checked on legalised outputs.
 
 The gradient placer approximates each net span along $x$ (and analogously $y$) with the max-shifted weighted-average wirelength. With $a_p^+ = \exp((x_p - x_{e,\max})/\gamma)$ and $a_p^- = \exp((x_{e,\min} - x_p)/\gamma)$, the smooth span is:
 

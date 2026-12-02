@@ -136,3 +136,24 @@ def test_cpp_rejects_grid_indices_outside_integer_range() -> None:
     assert reason == "invalid_input"
     np.testing.assert_array_equal(out_x, np.zeros(1))
     np.testing.assert_array_equal(out_y, np.zeros(1))
+
+
+def test_native_keepout_rejects_exact_touch_accepted_by_area_verifier() -> None:
+    board = Board(
+        12.0,
+        12.0,
+        [Component(0, "mov", 2.0, 2.0, [])],
+        [],
+        [KeepOut(6.0, 4.0, 2.0, 2.0)],
+    )
+    target_x = np.array([4.0])
+    target_y = np.array([4.0])
+
+    verifier = check_legality(board, target_x, target_y)
+    out_x, out_y, ok = legalise_cpp(board, target_x, target_y)
+
+    assert verifier["geometrically_legal"] is True
+    assert verifier["keepout_overlap_area"] == 0.0
+    assert ok is True
+    assert not np.array_equal(out_x, target_x) or not np.array_equal(out_y, target_y)
+    assert check_legality(board, out_x, out_y)["geometrically_legal"] is True

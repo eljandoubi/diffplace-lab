@@ -1,5 +1,6 @@
 """Unit tests for board geometry, HPWL, legality checks, and JSON I/O."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +11,8 @@ from diffplace.board import (
     Component,
     DecouplingRule,
     KeepOut,
+    board_from_dict,
+    board_to_dict,
     check_legality,
     compute_hpwl,
     load_board,
@@ -128,3 +131,25 @@ def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
         compute_hpwl(board, x, y), abs=1e-12
     )
     assert check_legality(loaded, x, y)["geometrically_legal"] is True
+
+
+def test_full_precision_layout_roundtrip_preserves_legality() -> None:
+    board = _hand_board()
+    x = np.array([2.0000000123, 10.0000000456, 13.5000000789])
+    y = np.array([5.0000000321, 5.0000000654, 6.0000000987])
+    payload = json.loads(
+        json.dumps(
+            {
+                "board": board_to_dict(board),
+                "x": [float(value) for value in x],
+                "y": [float(value) for value in y],
+            }
+        )
+    )
+    restored_board = board_from_dict(payload["board"])
+    restored_x = np.asarray(payload["x"], dtype=np.float64)
+    restored_y = np.asarray(payload["y"], dtype=np.float64)
+
+    np.testing.assert_array_equal(restored_x, x)
+    np.testing.assert_array_equal(restored_y, y)
+    assert check_legality(restored_board, restored_x, restored_y)["geometrically_legal"]
