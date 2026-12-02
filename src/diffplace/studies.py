@@ -210,6 +210,9 @@ def run_study_s1(
                         "seed": sd,
                         "best_hpwl": round(best_h, 4),
                         "grad_pre_hpwl": round(float(g_res["pre_hpwl"]), 4),
+                        "grad_pre_legal_overlap_ratio": float(
+                            g_res["final_overlap_ratio"]
+                        ),
                         "grad_iters": int(g_res["iters_run"]),
                         "hpwl": {k: round(v, 4) for k, v in inst_hpwls.items()},
                         "sec": {k: round(float(raw_map[k][2]), 5) for k in methods},

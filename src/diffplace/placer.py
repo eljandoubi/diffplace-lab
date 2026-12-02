@@ -174,7 +174,6 @@ def run_gradient_placer(
     t_loop_start = time.perf_counter()
 
     prev_check_hpwl: float | None = None
-    final_ov_ratio = 0.0
     iters_run = 0
     max_iters = max(1, cfg.max_iters)
 
@@ -243,7 +242,6 @@ def run_gradient_placer(
         iters_run = it + 1
 
         ov_ratio = float(ov_area.item()) / ct.total_comp_area
-        final_ov_ratio = ov_ratio
         if cfg.lambda_schedule == "ramped" and ov_ratio > cfg.overlap_tol:
             lam = min(cfg.lambda_max, lam * cfg.lambda_growth)
 
@@ -293,7 +291,7 @@ def run_gradient_placer(
         "sec_per_iter": iter_sec / float(max(1, iters_run)),
         "legal_sec": legal_sec,
         "elapsed_sec": total_sec,
-        "final_overlap_ratio": final_ov_ratio,
+        "final_overlap_ratio": float(pre_leg["overlap_ratio"]),
         "pre_legality": pre_leg,
         "post_legality": post_leg,
     }

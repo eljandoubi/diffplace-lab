@@ -23,6 +23,9 @@ def test_gradient_placer_produces_legal_placement_beating_random(util: float) ->
     assert grad_res["post_legality"]["keepout_overlap_area"] == 0.0
     assert grad_res["post_legality"]["boundary_violation"] == 0.0
     assert grad_res["post_legality"]["fixed_moved"] == 0.0
+    assert grad_res["final_overlap_ratio"] == pytest.approx(
+        grad_res["pre_legality"]["overlap_ratio"], rel=1e-12, abs=1e-12
+    )
     assert grad_res["hpwl"] < 0.70 * rand_res["hpwl"]
 
 
