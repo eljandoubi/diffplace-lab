@@ -53,22 +53,24 @@ Measured on one `Darwin-arm64` host with one CPU thread; committed per-cell load
 
 S1b is exploratory, not pre-registered. It keeps the S1 boards and seeds, starts the gradient placer from the sparse quadratic solve, and gives SA the measured wall-clock of each gradient run. H1 keeps its verdict for the committed default start.
 
-The table below is generated from `results/s1b_quadratic_equal_time.json`. It ran on `Darwin-arm64` with one CPU thread and final load averages `16.73`, `17.61`, and `15.46`.
+`results/s1b_quadratic_equal_time.json` records a `Darwin-arm64` run with one CPU thread and final load averages `23.12`, `34.97`, and `35.72`.
 
 | Util | N | Quadratic grad HPWL | SA HPWL | Gradient vs SA (95% CI) | Grad time (s) | SA overrun (max) |
 |---:|---:|---:|---:|---:|---:|---:|
-| 0.35 | 50 | 1292.6 | 1241.6 | +4.1% ([-8.5, 17.7]%) | 0.346 | 0.0% |
-| 0.35 | 100 | 2441.7 | 2468.1 | -1.1% ([-7.8, 5.3]%) | 0.530 | 0.0% |
-| 0.35 | 200 | 5215.3 | 5191.9 | +0.5% ([-6.0, 8.0]%) | 0.627 | 0.2% |
-| 0.35 | 400 | 11824.3 | 13829.4 | -14.5% ([-18.8, -10.8]%) | 1.073 | 0.0% |
-| 0.35 | 800 | 27648.5 | 29656.7 | -6.8% ([-11.9, -2.4]%) | 2.206 | 0.0% |
-| 0.35 | 1600 | 72310.3 | 58584.1 | +23.4% ([18.3, 29.3]%) | 12.266 | 0.0% |
-| 0.60 | 50 | 1753.7 | 1455.2 | +20.5% ([8.5, 33.6]%) | 0.557 | 0.0% |
-| 0.60 | 100 | 3161.3 | 2982.1 | +6.0% ([-3.9, 18.4]%) | 0.595 | 0.0% |
-| 0.60 | 200 | 6154.4 | 6850.2 | -10.2% ([-16.7, -3.7]%) | 0.845 | 0.0% |
-| 0.60 | 400 | 13637.9 | 17171.8 | -20.6% ([-29.2, -11.1]%) | 1.289 | 0.0% |
-| 0.60 | 800 | 35754.8 | 37780.6 | -5.4% ([-30.0, 35.4]%) | 4.053 | 0.2% |
-| 0.60 | 1600 | 105953.4 | 73744.4 | +43.7% ([14.8, 80.3]%) | 12.269 | 0.0% |
+| 0.35 | 50 | 1292.6 | 1249.7 | +3.4% ([-12.7, 25.0]%) | 0.546 | 0.1% |
+| 0.35 | 100 | 2441.7 | 2462.3 | -0.8% ([-4.2, 2.9]%) | 0.436 | 0.1% |
+| 0.35 | 200 | 5215.3 | 5548.3 | -6.0% ([-12.6, 3.9]%) | 0.561 | 0.0% |
+| 0.35 | 400 | 11824.3 | 14094.2 | -16.1% ([-19.3, -12.6]%) | 1.187 | 0.0% |
+| 0.35 | 800 | 27648.5 | 28462.9 | -2.9% ([-7.9, 2.8]%) | 4.782 | 0.1% |
+| 0.35 | 1600 | 72310.3 | 58652.0 | +23.3% ([14.4, 31.2]%) | 22.562 | 0.0% |
+| 0.35 | 3200 | 268485.5 | 152391.6 | +76.2% ([71.4, 80.5]%) | 77.568 | 0.0% |
+| 0.60 | 50 | 1753.7 | 1481.5 | +18.4% ([8.5, 29.4]%) | 0.306 | 0.0% |
+| 0.60 | 100 | 3161.3 | 3016.4 | +4.8% ([-5.4, 17.9]%) | 0.473 | 3.0% |
+| 0.60 | 200 | 6154.4 | 6939.8 | -11.3% ([-18.2, -4.6]%) | 0.591 | 1.7% |
+| 0.60 | 400 | 13637.9 | 17944.1 | -24.0% ([-29.2, -17.3]%) | 1.081 | 0.0% |
+| 0.60 | 800 | 35754.8 | 36189.0 | -1.2% ([-26.3, 43.1]%) | 3.047 | 0.0% |
+| 0.60 | 1600 | 105953.4 | 73735.5 | +43.7% ([14.9, 74.8]%) | 11.660 | 0.0% |
+| 0.60 | 3200 | 361084.1 | 183755.3 | +96.5% ([63.1, 139.2]%) | 32.041 | 0.0% |
 
 ### S2: CPU vs GPU scaling
 
@@ -89,28 +91,28 @@ Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u =
 
 ### S3: Schedule and start ablations
 
-Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s3_ablations.json`; final load averages `10.65`, `15.18`, `14.99`).
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s3_ablations.json`; final load averages `30.11`, `25.15`, `22.93`).
 
 | Util | Variant | Geometrically legal HPWL (mm) | vs default (95% CI) | Before legalisation overlap | Dec viol |
 |---:|---|---:|---:|---:|---:|
-| 0.35 | `annealed_ramped_centre` | 18241.5 | +0.0% (0.0%) | 0.0100 | 17.6 |
-| 0.35 | `gamma_fixed_small` | 17747.1 | -2.7% ([-5.9, 1.2]%) | 0.0098 | 14.6 |
-| 0.35 | `gamma_fixed_large` | 21116.1 | +15.8% ([10.5, 21.6]%) | 0.0102 | 15.8 |
-| 0.35 | `lambda_fixed_low` | 32178.8 | +76.4% ([62.9, 88.0]%) | 1.0014 | 37.2 |
+| 0.35 | `annealed_ramped_centre` | 18241.5 | +0.0% (0.0%) | 0.0099 | 17.6 |
+| 0.35 | `gamma_fixed_small` | 17747.1 | -2.7% ([-5.9, 1.2]%) | 0.0097 | 14.6 |
+| 0.35 | `gamma_fixed_large` | 21116.1 | +15.8% ([10.5, 21.6]%) | 0.0101 | 15.8 |
+| 0.35 | `lambda_fixed_low` | 32178.8 | +76.4% ([62.9, 88.0]%) | 1.0016 | 37.2 |
 | 0.35 | `lambda_fixed_high` | 64034.1 | +251.0% ([234.5, 266.1]%) | 0.1568 | 30.8 |
-| 0.35 | `init_random` | 17643.3 | -3.3% ([-8.0, 1.7]%) | 0.0032 | 13.8 |
+| 0.35 | `init_random` | 17643.3 | -3.3% ([-8.0, 1.7]%) | 0.0031 | 13.8 |
 | 0.35 | `init_quadratic` | 11824.3 | -35.2% ([-38.4, -31.8]%) | 0.0002 | 4.6 |
-| 0.60 | `annealed_ramped_centre` | 25588.2 | +0.0% (0.0%) | 0.0522 | 29.6 |
-| 0.60 | `gamma_fixed_small` | 23255.0 | -9.1% ([-14.2, -4.7]%) | 0.0433 | 25.4 |
-| 0.60 | `gamma_fixed_large` | 26089.0 | +2.0% ([-4.0, 7.8]%) | 0.0494 | 28.4 |
-| 0.60 | `lambda_fixed_low` | 38909.6 | +52.1% ([44.7, 63.0]%) | 1.3849 | 39.0 |
+| 0.60 | `annealed_ramped_centre` | 25588.2 | +0.0% (0.0%) | 0.0518 | 29.6 |
+| 0.60 | `gamma_fixed_small` | 23255.0 | -9.1% ([-14.2, -4.7]%) | 0.0430 | 25.4 |
+| 0.60 | `gamma_fixed_large` | 26089.0 | +2.0% ([-4.0, 7.8]%) | 0.0492 | 28.4 |
+| 0.60 | `lambda_fixed_low` | 38909.6 | +52.1% ([44.7, 63.0]%) | 1.3847 | 39.0 |
 | 0.60 | `lambda_fixed_high` | 64409.1 | +151.7% ([127.9, 172.1]%) | 0.2690 | 35.8 |
-| 0.60 | `init_random` | 19607.4 | -23.4% ([-28.4, -17.1]%) | 0.0226 | 28.2 |
+| 0.60 | `init_random` | 19607.4 | -23.4% ([-28.4, -17.1]%) | 0.0223 | 28.2 |
 | 0.60 | `init_quadratic` | 13638.0 | -46.7% ([-54.0, -38.6]%) | 0.0142 | 16.0 |
 
 ### S4: Constraint cost
 
-Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s4_constraints.json`; final load averages `11.67`, `15.02`, `14.94`; `39.6` decoupling pairs per board on average). Post-legalisation keep-out overlap area is `0.00 mm^2` in every mode.
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s4_constraints.json`; final load averages `26.81`, `25.16`, `23.11`; `39.6` decoupling pairs per board on average). Post-legalisation keep-out overlap area is `0.00 mm^2` in every mode.
 
 | Util | Penalties | Pre HPWL | Geometrically legal HPWL | vs none (95% CI) | Pre keep-out area (mm^2) | Pre legalisation dec viol / mean excess (mm) | Post legalisation dec viol / mean excess (mm) |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -123,9 +125,18 @@ Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU threa
 | 0.60 | `decoupling_only` | 17420.8 | 24542.0 | +14.5% ([11.8, 17.3]%) | 164.75 | 38.4% / 0.514 | 73.7% / 4.079 |
 | 0.60 | `both` | 18279.0 | 25588.2 | +19.3% ([9.9, 29.4]%) | 49.67 | 41.4% / 0.613 | 74.8% / 4.529 |
 
+### S4b: Opt-in decoupling repair
+
+S4b applies the optional repair to the S4 `both` placements. `results/s4b_decoupling_repair.json` records one CPU thread on `Darwin-arm64`, with final load averages `8.10`, `15.21`, and `24.31`. All placements satisfy hard geometry before and after repair.
+
+| Util | Violation rate before | after | Mean excess before (mm) | after | HPWL change (95% CI) | Mean extra time (s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.35 | 44.4% | 27.8% | 1.102 | 0.834 | -0.03% ([-0.25, 0.17]%) | 0.0004 |
+| 0.60 | 74.7% | 67.2% | 4.529 | 4.188 | -0.04% ([-0.17, 0.10]%) | 0.0004 |
+
 ### S5: Shuffled connectivity control
 
-Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s5_structure.json`; final load averages `12.03`, `14.92`, `14.90`). Each board gets one degree-preserving connectivity shuffle and one random layout in each condition. The shuffle changes active-net structure while retaining the decoupling pairs, so it is a partial structural control.
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s5_structure.json`; final load averages `23.52`, `24.52`, `22.96`). Each board gets one degree-preserving connectivity shuffle and one random layout in each condition. The shuffle changes active-net structure while retaining the decoupling pairs, so it is a partial structural control.
 
 For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \mathrm{HPWL}_{\mathrm{random}}$ over boards. The reported ratio is shuffled gain divided by structured gain, recomputed on every joint bootstrap resample of boards.
 
@@ -144,7 +155,7 @@ For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \ma
 - `src/diffplace/baselines.py` and `src/diffplace/placer.py`: sparse clique-model quadratic placement, random legalised placement, and the PyTorch Adam gradient placer.
 - `src/diffplace/stats.py` and `src/diffplace/studies.py`: paired sum-ratio bootstrap intervals and runners for SA validation tuning and studies S1 to S5.
 - `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: clean control passed, `34` caught, `0` survived, `0` errors; failure nodes and output are in `results/mutants_failures.log`).
-- `tests/`: `53` unit, property, C++/Python parity, and schema tests executed in CI (`make CXX=g++`, `ruff check .`, `ruff format --check .`, `pytest -q` on Python 3.11 and 3.12; `mutants.py` is an offline check and does not run in CI).
+- `tests/`: `56` unit, property, C++/Python parity, and schema tests. CI runs `make CXX=g++`, `ruff check .`, `ruff format --check .`, and `pytest -q` on Python 3.11 and 3.12. `mutants.py` runs offline.
 
 ## Reproduce
 
@@ -159,8 +170,8 @@ pytest -q
 New runs default to `results/runs/<os>-<arch>` and do not overwrite the tracked headline files. The CPU command uses the tracked tuned SA parameters when it runs S1 or S1b:
 
 ```bash
-OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only cpu_ablations
-OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only s1b
+OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only cpu_ablations \
+	--s1b-sizes 50,100,200,400,800,1600,3200
 python3 scripts/mutants.py
 ```
 
@@ -191,6 +202,8 @@ $$\text{WA}_x(e; \gamma) = (x_{e,\max} - x_{e,\min}) + \frac{\sum_{p \in e} (x_p
 Here $x_{e,\max}$ and $x_{e,\min}$ are detached net extrema so float32 exponentials stay bounded under large coordinate shifts. Adam updates movable coordinates under cosine step-size decay while $\gamma$ anneals geometrically from $0.1 \min(W, H)$ to $0.005 \min(W, H)$ and penalty weight $\lambda$ grows geometrically whenever the inflated overlap ratio exceeds $10^{-3}$. After termination, components are legalised largest-area-first onto the nearest collision-free spiral grid point using a C++17 spatial hash.
 
 For the gradient placer, overlap and keep-out intersection products are divided by half the sum of the two minimum footprint dimensions. The boundary penalty has weight 2 inside the ramped $\lambda$ term. Decoupling uses $\sum (e + 0.5e^2)$ over excess distances $e$ with weight clipped to $[2.5, 25]$ from $\lambda$. The reported overlap ratio is recomputed on the coordinates after the final Adam step and before legalisation.
+
+With `PlacerConfig(repair_decoupling=True)`, the placer searches a spiral grid around the IC pin for each violated pair after legalisation. It picks the feasible grid position nearest the capacitor's current position within $d_{\max}$, provided the move does not increase the total violation count. The repair leaves a pair alone if no such move exists.
 
 The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock deadline is checked before the first 1000-move block and at each block boundary, and the best geometrically legal state is returned. The tuned SA decoupling term is $4\sum e$, so it has a different scale from the gradient penalty.
 

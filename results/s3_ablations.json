@@ -19,9 +19,9 @@
     "torch": "2.15.0",
     "torch_num_threads": 1,
     "loadavg_1_5_15": [
-      10.65,
-      15.18,
-      14.99
+      30.11,
+      25.15,
+      22.93
     ]
   },
   "cells": [
@@ -35,48 +35,48 @@
           "vs_default_pct": 0.0,
           "vs_default_pct_lo": 0.0,
           "vs_default_pct_hi": 0.0,
-          "pre_legal_overlap_ratio": 0.00997,
+          "pre_legal_overlap_ratio": 0.00993,
           "mean_decoupling_violations": 17.6,
-          "mean_sec": 0.4917,
+          "mean_sec": 1.1595,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 19533.892591335116,
-              "elapsed_sec": 0.6668865000010555,
-              "pre_legal_overlap_ratio": 0.02778950811550287,
+              "elapsed_sec": 1.4282888750003622,
+              "pre_legal_overlap_ratio": 0.02770352364738313,
               "geometrically_legal": true,
               "decoupling_violations": 30
             },
             {
               "seed": 2,
               "hpwl": 18001.052771018687,
-              "elapsed_sec": 0.5001800829995773,
-              "pre_legal_overlap_ratio": 0.009454215171224864,
+              "elapsed_sec": 1.2079203749999579,
+              "pre_legal_overlap_ratio": 0.00944974007764632,
               "geometrically_legal": true,
               "decoupling_violations": 15
             },
             {
               "seed": 3,
               "hpwl": 17051.540172285007,
-              "elapsed_sec": 0.4683318329989561,
-              "pre_legal_overlap_ratio": 0.0001312040110367323,
+              "elapsed_sec": 0.9975369160001719,
+              "pre_legal_overlap_ratio": 6.69831342660193e-05,
               "geometrically_legal": true,
               "decoupling_violations": 10
             },
             {
               "seed": 4,
               "hpwl": 19297.649078950853,
-              "elapsed_sec": 0.408561042000656,
-              "pre_legal_overlap_ratio": 0.012323548024304127,
+              "elapsed_sec": 1.1048212499990768,
+              "pre_legal_overlap_ratio": 0.012328778602900181,
               "geometrically_legal": true,
               "decoupling_violations": 23
             },
             {
               "seed": 5,
               "hpwl": 17323.435094203203,
-              "elapsed_sec": 0.4147458750012447,
-              "pre_legal_overlap_ratio": 0.0001704360052571872,
+              "elapsed_sec": 1.0590901659998053,
+              "pre_legal_overlap_ratio": 0.00011977702137421975,
               "geometrically_legal": true,
               "decoupling_violations": 10
             }
@@ -88,48 +88,48 @@
           "vs_default_pct": -2.71,
           "vs_default_pct_lo": -5.903,
           "vs_default_pct_hi": 1.216,
-          "pre_legal_overlap_ratio": 0.00984,
+          "pre_legal_overlap_ratio": 0.00973,
           "mean_decoupling_violations": 14.6,
-          "mean_sec": 0.7079,
+          "mean_sec": 1.3507,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 18189.64315525129,
-              "elapsed_sec": 0.5840092500002356,
-              "pre_legal_overlap_ratio": 0.03056296775898609,
+              "elapsed_sec": 1.342165500000192,
+              "pre_legal_overlap_ratio": 0.03032438917533305,
               "geometrically_legal": true,
               "decoupling_violations": 19
             },
             {
               "seed": 2,
               "hpwl": 18762.30815068167,
-              "elapsed_sec": 0.7603504580001754,
-              "pre_legal_overlap_ratio": 0.011966130588359013,
+              "elapsed_sec": 1.4827242920000572,
+              "pre_legal_overlap_ratio": 0.01174784016423813,
               "geometrically_legal": true,
               "decoupling_violations": 17
             },
             {
               "seed": 3,
               "hpwl": 16923.253910090803,
-              "elapsed_sec": 0.8879601660009939,
-              "pre_legal_overlap_ratio": 0.0023147820615737388,
+              "elapsed_sec": 1.1488339159986936,
+              "pre_legal_overlap_ratio": 0.0023677121283189355,
               "geometrically_legal": true,
               "decoupling_violations": 13
             },
             {
               "seed": 4,
               "hpwl": 18139.600977421844,
-              "elapsed_sec": 0.796302333001222,
-              "pre_legal_overlap_ratio": 0.003931892334543466,
+              "elapsed_sec": 1.4156304999996792,
+              "pre_legal_overlap_ratio": 0.00374191198936113,
               "geometrically_legal": true,
               "decoupling_violations": 9
             },
             {
               "seed": 5,
               "hpwl": 16720.726660014276,
-              "elapsed_sec": 0.5106624999989435,
-              "pre_legal_overlap_ratio": 0.00040514154600314794,
+              "elapsed_sec": 1.3642273749992455,
+              "pre_legal_overlap_ratio": 0.00044652078350972287,
               "geometrically_legal": true,
               "decoupling_violations": 15
             }
@@ -141,48 +141,48 @@
           "vs_default_pct": 15.759,
           "vs_default_pct_lo": 10.464,
           "vs_default_pct_hi": 21.597,
-          "pre_legal_overlap_ratio": 0.01016,
+          "pre_legal_overlap_ratio": 0.0101,
           "mean_decoupling_violations": 15.8,
-          "mean_sec": 0.7433,
+          "mean_sec": 1.54,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 21221.9773621743,
-              "elapsed_sec": 0.6711118750008609,
-              "pre_legal_overlap_ratio": 0.01229521466993994,
+              "elapsed_sec": 1.487373457999638,
+              "pre_legal_overlap_ratio": 0.012179344960754712,
               "geometrically_legal": true,
               "decoupling_violations": 21
             },
             {
               "seed": 2,
               "hpwl": 20885.60470039783,
-              "elapsed_sec": 0.46761925000100746,
-              "pre_legal_overlap_ratio": 0.0009727722905258058,
+              "elapsed_sec": 1.535719000001336,
+              "pre_legal_overlap_ratio": 0.0011502127910905085,
               "geometrically_legal": true,
               "decoupling_violations": 18
             },
             {
               "seed": 3,
               "hpwl": 21160.44932334534,
-              "elapsed_sec": 0.939718042000095,
-              "pre_legal_overlap_ratio": 0.003348518888009012,
+              "elapsed_sec": 1.5119621660014673,
+              "pre_legal_overlap_ratio": 0.003320701371642526,
               "geometrically_legal": true,
               "decoupling_violations": 12
             },
             {
               "seed": 4,
               "hpwl": 21172.446405340306,
-              "elapsed_sec": 0.7199485420005658,
-              "pre_legal_overlap_ratio": 0.0327231706928859,
+              "elapsed_sec": 1.687388791999183,
+              "pre_legal_overlap_ratio": 0.032594338927024256,
               "geometrically_legal": true,
               "decoupling_violations": 16
             },
             {
               "seed": 5,
               "hpwl": 21140.168337755098,
-              "elapsed_sec": 0.9180798340003093,
-              "pre_legal_overlap_ratio": 0.0014575586484376283,
+              "elapsed_sec": 1.4777851250000822,
+              "pre_legal_overlap_ratio": 0.0012639760926668184,
               "geometrically_legal": true,
               "decoupling_violations": 12
             }
@@ -194,48 +194,48 @@
           "vs_default_pct": 76.404,
           "vs_default_pct_lo": 62.895,
           "vs_default_pct_hi": 87.989,
-          "pre_legal_overlap_ratio": 1.00138,
+          "pre_legal_overlap_ratio": 1.0016,
           "mean_decoupling_violations": 37.2,
-          "mean_sec": 0.5976,
+          "mean_sec": 1.5129,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 30029.33990624515,
-              "elapsed_sec": 0.8142083340007957,
-              "pre_legal_overlap_ratio": 0.9591934727487038,
+              "elapsed_sec": 1.7595694580013514,
+              "pre_legal_overlap_ratio": 0.9592973463888012,
               "geometrically_legal": true,
               "decoupling_violations": 41
             },
             {
               "seed": 2,
               "hpwl": 30364.323000365028,
-              "elapsed_sec": 0.5630323749992385,
-              "pre_legal_overlap_ratio": 1.0161933779643029,
+              "elapsed_sec": 1.529973874999996,
+              "pre_legal_overlap_ratio": 1.0164528225660348,
               "geometrically_legal": true,
               "decoupling_violations": 34
             },
             {
               "seed": 3,
               "hpwl": 32470.951306895236,
-              "elapsed_sec": 0.6314756250012579,
-              "pre_legal_overlap_ratio": 0.9646352334537547,
+              "elapsed_sec": 1.27567633399849,
+              "pre_legal_overlap_ratio": 0.964633765487306,
               "geometrically_legal": true,
               "decoupling_violations": 35
             },
             {
               "seed": 4,
               "hpwl": 35481.04545218722,
-              "elapsed_sec": 0.4466671249992942,
-              "pre_legal_overlap_ratio": 1.0570990436321552,
+              "elapsed_sec": 1.7315017499986425,
+              "pre_legal_overlap_ratio": 1.0574382354577618,
               "geometrically_legal": true,
               "decoupling_violations": 37
             },
             {
               "seed": 5,
               "hpwl": 32548.436515098674,
-              "elapsed_sec": 0.5326144999999087,
-              "pre_legal_overlap_ratio": 1.0097866883203968,
+              "elapsed_sec": 1.2678873330005445,
+              "pre_legal_overlap_ratio": 1.0101876959335003,
               "geometrically_legal": true,
               "decoupling_violations": 39
             }
@@ -247,48 +247,48 @@
           "vs_default_pct": 251.035,
           "vs_default_pct_lo": 234.474,
           "vs_default_pct_hi": 266.076,
-          "pre_legal_overlap_ratio": 0.1568,
+          "pre_legal_overlap_ratio": 0.15679,
           "mean_decoupling_violations": 30.8,
-          "mean_sec": 0.5117,
+          "mean_sec": 1.4894,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 62848.479068108325,
-              "elapsed_sec": 0.408801792000304,
-              "pre_legal_overlap_ratio": 0.1986636789339331,
+              "elapsed_sec": 1.7890082499998243,
+              "pre_legal_overlap_ratio": 0.1986638688829379,
               "geometrically_legal": true,
               "decoupling_violations": 34
             },
             {
               "seed": 2,
               "hpwl": 62366.64993982283,
-              "elapsed_sec": 0.36266745800094213,
-              "pre_legal_overlap_ratio": 0.17807457150096717,
+              "elapsed_sec": 1.4782221670011495,
+              "pre_legal_overlap_ratio": 0.17804102156573454,
               "geometrically_legal": true,
               "decoupling_violations": 27
             },
             {
               "seed": 3,
               "hpwl": 62336.871980117656,
-              "elapsed_sec": 0.4877608330007206,
-              "pre_legal_overlap_ratio": 0.11988960344672,
+              "elapsed_sec": 1.4319121669996093,
+              "pre_legal_overlap_ratio": 0.1199104586259874,
               "geometrically_legal": true,
               "decoupling_violations": 29
             },
             {
               "seed": 4,
               "hpwl": 67996.48106542241,
-              "elapsed_sec": 0.7059735000002547,
-              "pre_legal_overlap_ratio": 0.16250118181989665,
+              "elapsed_sec": 1.3084194160001061,
+              "pre_legal_overlap_ratio": 0.1624783101027284,
               "geometrically_legal": true,
               "decoupling_violations": 34
             },
             {
               "seed": 5,
               "hpwl": 64622.177593518456,
-              "elapsed_sec": 0.5931687920001423,
-              "pre_legal_overlap_ratio": 0.12488458548719376,
+              "elapsed_sec": 1.4395234170006006,
+              "pre_legal_overlap_ratio": 0.12486259289493211,
               "geometrically_legal": true,
               "decoupling_violations": 30
             }
@@ -300,48 +300,48 @@
           "vs_default_pct": -3.279,
           "vs_default_pct_lo": -8.02,
           "vs_default_pct_hi": 1.724,
-          "pre_legal_overlap_ratio": 0.00317,
+          "pre_legal_overlap_ratio": 0.00306,
           "mean_decoupling_violations": 13.8,
-          "mean_sec": 0.6053,
+          "mean_sec": 1.2794,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 17243.42879799306,
-              "elapsed_sec": 0.5226354579990584,
-              "pre_legal_overlap_ratio": 0.0014116721552165346,
+              "elapsed_sec": 1.47171308399993,
+              "pre_legal_overlap_ratio": 0.0012614876468889748,
               "geometrically_legal": true,
               "decoupling_violations": 14
             },
             {
               "seed": 2,
               "hpwl": 18214.21748638955,
-              "elapsed_sec": 0.603644708999127,
-              "pre_legal_overlap_ratio": 0.005039982763826786,
+              "elapsed_sec": 1.4098066249989643,
+              "pre_legal_overlap_ratio": 0.004829998274346523,
               "geometrically_legal": true,
               "decoupling_violations": 15
             },
             {
               "seed": 3,
               "hpwl": 16198.868812395936,
-              "elapsed_sec": 0.8550352080001176,
-              "pre_legal_overlap_ratio": 0.005271710808821189,
+              "elapsed_sec": 1.2661926659984601,
+              "pre_legal_overlap_ratio": 0.0052492968842752456,
               "geometrically_legal": true,
               "decoupling_violations": 10
             },
             {
               "seed": 4,
               "hpwl": 18267.519838286375,
-              "elapsed_sec": 0.5780744999992748,
-              "pre_legal_overlap_ratio": 0.0009408147207674466,
+              "elapsed_sec": 1.044964833999984,
+              "pre_legal_overlap_ratio": 0.0007784554636367838,
               "geometrically_legal": true,
               "decoupling_violations": 12
             },
             {
               "seed": 5,
               "hpwl": 18292.389846685415,
-              "elapsed_sec": 0.46734462500171503,
-              "pre_legal_overlap_ratio": 0.0031715080235230147,
+              "elapsed_sec": 1.2041604999994888,
+              "pre_legal_overlap_ratio": 0.003181359823618849,
               "geometrically_legal": true,
               "decoupling_violations": 18
             }
@@ -353,48 +353,48 @@
           "vs_default_pct": -35.179,
           "vs_default_pct_lo": -38.351,
           "vs_default_pct_hi": -31.824,
-          "pre_legal_overlap_ratio": 0.0002,
+          "pre_legal_overlap_ratio": 0.00024,
           "mean_decoupling_violations": 4.6,
-          "mean_sec": 0.553,
+          "mean_sec": 1.3186,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 11715.924965451703,
-              "elapsed_sec": 0.5813927080016583,
-              "pre_legal_overlap_ratio": 5.3583886684616015e-05,
+              "elapsed_sec": 1.1296832919997541,
+              "pre_legal_overlap_ratio": 6.914577156103722e-05,
               "geometrically_legal": true,
               "decoupling_violations": 4
             },
             {
               "seed": 2,
               "hpwl": 12313.287268378717,
-              "elapsed_sec": 0.45474887500131445,
-              "pre_legal_overlap_ratio": 0.0007489129550280743,
+              "elapsed_sec": 1.016896249999263,
+              "pre_legal_overlap_ratio": 0.00095913813963776,
               "geometrically_legal": true,
               "decoupling_violations": 5
             },
             {
               "seed": 3,
               "hpwl": 11637.712877285165,
-              "elapsed_sec": 0.4995006249992002,
-              "pre_legal_overlap_ratio": 0.00016489321916045698,
+              "elapsed_sec": 1.3174004579996108,
+              "pre_legal_overlap_ratio": 0.00013452141950570808,
               "geometrically_legal": true,
               "decoupling_violations": 4
             },
             {
               "seed": 4,
               "hpwl": 11750.688607092594,
-              "elapsed_sec": 0.6456605419989501,
-              "pre_legal_overlap_ratio": 1.8909957444396828e-05,
+              "elapsed_sec": 1.8162801250000484,
+              "pre_legal_overlap_ratio": 1.5938326101761797e-05,
               "geometrically_legal": true,
               "decoupling_violations": 6
             },
             {
               "seed": 5,
               "hpwl": 11703.68219781754,
-              "elapsed_sec": 0.583603959001266,
-              "pre_legal_overlap_ratio": 2.6768755432041132e-05,
+              "elapsed_sec": 1.3127591660013422,
+              "pre_legal_overlap_ratio": 2.7799500658444328e-05,
               "geometrically_legal": true,
               "decoupling_violations": 4
             }
@@ -412,48 +412,48 @@
           "vs_default_pct": 0.0,
           "vs_default_pct_lo": 0.0,
           "vs_default_pct_hi": 0.0,
-          "pre_legal_overlap_ratio": 0.05219,
+          "pre_legal_overlap_ratio": 0.0518,
           "mean_decoupling_violations": 29.6,
-          "mean_sec": 0.5841,
+          "mean_sec": 1.7002,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 25601.209443129257,
-              "elapsed_sec": 0.6545210000003863,
-              "pre_legal_overlap_ratio": 0.04642173298746888,
+              "elapsed_sec": 1.4175134580000304,
+              "pre_legal_overlap_ratio": 0.046135525753167345,
               "geometrically_legal": true,
               "decoupling_violations": 33
             },
             {
               "seed": 2,
               "hpwl": 31005.57460708456,
-              "elapsed_sec": 0.6571505419997266,
-              "pre_legal_overlap_ratio": 0.10389719328720214,
+              "elapsed_sec": 1.5437932920012827,
+              "pre_legal_overlap_ratio": 0.10335267110381068,
               "geometrically_legal": true,
               "decoupling_violations": 31
             },
             {
               "seed": 3,
               "hpwl": 23298.316644185874,
-              "elapsed_sec": 0.48141766599837865,
-              "pre_legal_overlap_ratio": 0.05154203617155097,
+              "elapsed_sec": 1.444669292000981,
+              "pre_legal_overlap_ratio": 0.05115081572947724,
               "geometrically_legal": true,
               "decoupling_violations": 28
             },
             {
               "seed": 4,
               "hpwl": 23426.77957152168,
-              "elapsed_sec": 0.5468579589996807,
-              "pre_legal_overlap_ratio": 0.016790377468904587,
+              "elapsed_sec": 1.6143123750007362,
+              "pre_legal_overlap_ratio": 0.016364155340681554,
               "geometrically_legal": true,
               "decoupling_violations": 22
             },
             {
               "seed": 5,
               "hpwl": 24609.31343953502,
-              "elapsed_sec": 0.5804157910006325,
-              "pre_legal_overlap_ratio": 0.04228157240985511,
+              "elapsed_sec": 2.480626040998686,
+              "pre_legal_overlap_ratio": 0.042018610768204616,
               "geometrically_legal": true,
               "decoupling_violations": 34
             }
@@ -465,48 +465,48 @@
           "vs_default_pct": -9.118,
           "vs_default_pct_lo": -14.199,
           "vs_default_pct_hi": -4.676,
-          "pre_legal_overlap_ratio": 0.04334,
+          "pre_legal_overlap_ratio": 0.04302,
           "mean_decoupling_violations": 25.4,
-          "mean_sec": 0.553,
+          "mean_sec": 5.158,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 24594.170186383606,
-              "elapsed_sec": 0.7067252090000693,
-              "pre_legal_overlap_ratio": 0.07844301309930315,
+              "elapsed_sec": 3.0268716660011705,
+              "pre_legal_overlap_ratio": 0.07771195252570269,
               "geometrically_legal": true,
               "decoupling_violations": 31
             },
             {
               "seed": 2,
               "hpwl": 29843.45402341518,
-              "elapsed_sec": 0.629629749999367,
-              "pre_legal_overlap_ratio": 0.0799679098259221,
+              "elapsed_sec": 2.7670533750006143,
+              "pre_legal_overlap_ratio": 0.07972637246169902,
               "geometrically_legal": true,
               "decoupling_violations": 26
             },
             {
               "seed": 3,
               "hpwl": 21253.640314884637,
-              "elapsed_sec": 0.48773041700042086,
-              "pre_legal_overlap_ratio": 0.03066239109428881,
+              "elapsed_sec": 6.49324095799966,
+              "pre_legal_overlap_ratio": 0.03041541855369175,
               "geometrically_legal": true,
               "decoupling_violations": 27
             },
             {
               "seed": 4,
               "hpwl": 19507.866631834826,
-              "elapsed_sec": 0.4791070419996686,
-              "pre_legal_overlap_ratio": 0.007876972481871072,
+              "elapsed_sec": 8.50000858400017,
+              "pre_legal_overlap_ratio": 0.007770958827040299,
               "geometrically_legal": true,
               "decoupling_violations": 19
             },
             {
               "seed": 5,
               "hpwl": 21075.901918231328,
-              "elapsed_sec": 0.46195866699963517,
-              "pre_legal_overlap_ratio": 0.0197310620019791,
+              "elapsed_sec": 5.003065041000809,
+              "pre_legal_overlap_ratio": 0.01948815322355013,
               "geometrically_legal": true,
               "decoupling_violations": 24
             }
@@ -518,48 +518,48 @@
           "vs_default_pct": 1.957,
           "vs_default_pct_lo": -3.977,
           "vs_default_pct_hi": 7.757,
-          "pre_legal_overlap_ratio": 0.04941,
+          "pre_legal_overlap_ratio": 0.0492,
           "mean_decoupling_violations": 28.4,
-          "mean_sec": 0.5507,
+          "mean_sec": 2.4636,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 28483.531754102572,
-              "elapsed_sec": 0.596459499998673,
-              "pre_legal_overlap_ratio": 0.066607363476215,
+              "elapsed_sec": 3.8212222080001084,
+              "pre_legal_overlap_ratio": 0.06672069438269429,
               "geometrically_legal": true,
               "decoupling_violations": 34
             },
             {
               "seed": 2,
               "hpwl": 28487.716103011673,
-              "elapsed_sec": 0.6137210830002005,
-              "pre_legal_overlap_ratio": 0.07603274220390495,
+              "elapsed_sec": 2.7918337499995687,
+              "pre_legal_overlap_ratio": 0.07588351871069472,
               "geometrically_legal": true,
               "decoupling_violations": 29
             },
             {
               "seed": 3,
               "hpwl": 23376.362636813345,
-              "elapsed_sec": 0.45561870799974713,
-              "pre_legal_overlap_ratio": 0.027684978897310718,
+              "elapsed_sec": 1.4467229579986451,
+              "pre_legal_overlap_ratio": 0.02751920951426915,
               "geometrically_legal": true,
               "decoupling_violations": 23
             },
             {
               "seed": 4,
               "hpwl": 24539.461090597586,
-              "elapsed_sec": 0.5006672500003333,
-              "pre_legal_overlap_ratio": 0.03818142952299391,
+              "elapsed_sec": 1.78744370899949,
+              "pre_legal_overlap_ratio": 0.03763590943692768,
               "geometrically_legal": true,
               "decoupling_violations": 26
             },
             {
               "seed": 5,
               "hpwl": 25557.925431255495,
-              "elapsed_sec": 0.5872449999988021,
-              "pre_legal_overlap_ratio": 0.03855934086471266,
+              "elapsed_sec": 2.47082245799902,
+              "pre_legal_overlap_ratio": 0.038227403991514426,
               "geometrically_legal": true,
               "decoupling_violations": 30
             }
@@ -571,48 +571,48 @@
           "vs_default_pct": 52.06,
           "vs_default_pct_lo": 44.72,
           "vs_default_pct_hi": 63.015,
-          "pre_legal_overlap_ratio": 1.3849,
+          "pre_legal_overlap_ratio": 1.38466,
           "mean_decoupling_violations": 39.0,
-          "mean_sec": 0.4791,
+          "mean_sec": 2.2449,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 37698.3867892088,
-              "elapsed_sec": 0.4768239580007503,
-              "pre_legal_overlap_ratio": 1.3191331176148695,
+              "elapsed_sec": 2.6809966250002617,
+              "pre_legal_overlap_ratio": 1.319223172696159,
               "geometrically_legal": true,
               "decoupling_violations": 41
             },
             {
               "seed": 2,
               "hpwl": 43898.709997297585,
-              "elapsed_sec": 0.4980141670002922,
-              "pre_legal_overlap_ratio": 1.8609085729050168,
+              "elapsed_sec": 1.67489120800019,
+              "pre_legal_overlap_ratio": 1.8600821060265682,
               "geometrically_legal": true,
               "decoupling_violations": 38
             },
             {
               "seed": 3,
               "hpwl": 35756.072182783275,
-              "elapsed_sec": 0.500930750000407,
-              "pre_legal_overlap_ratio": 1.191284382799501,
+              "elapsed_sec": 1.9777985830005491,
+              "pre_legal_overlap_ratio": 1.1913403097626936,
               "geometrically_legal": true,
               "decoupling_violations": 38
             },
             {
               "seed": 4,
               "hpwl": 40411.610229410224,
-              "elapsed_sec": 0.4225014999992709,
-              "pre_legal_overlap_ratio": 1.309635525251544,
+              "elapsed_sec": 2.4278029999986757,
+              "pre_legal_overlap_ratio": 1.3095237951246685,
               "geometrically_legal": true,
               "decoupling_violations": 40
             },
             {
               "seed": 5,
               "hpwl": 36783.06551414843,
-              "elapsed_sec": 0.497296917001222,
-              "pre_legal_overlap_ratio": 1.2435398607070092,
+              "elapsed_sec": 2.463224832999913,
+              "pre_legal_overlap_ratio": 1.2431302024151905,
               "geometrically_legal": true,
               "decoupling_violations": 38
             }
@@ -624,48 +624,48 @@
           "vs_default_pct": 151.714,
           "vs_default_pct_lo": 127.939,
           "vs_default_pct_hi": 172.101,
-          "pre_legal_overlap_ratio": 0.26904,
+          "pre_legal_overlap_ratio": 0.26899,
           "mean_decoupling_violations": 35.8,
-          "mean_sec": 0.6798,
+          "mean_sec": 1.8479,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 64278.502063480075,
-              "elapsed_sec": 0.6322880410007201,
-              "pre_legal_overlap_ratio": 0.2673615387067343,
+              "elapsed_sec": 1.4354607080003916,
+              "pre_legal_overlap_ratio": 0.2673289369869716,
               "geometrically_legal": true,
               "decoupling_violations": 37
             },
             {
               "seed": 2,
               "hpwl": 64834.672907466265,
-              "elapsed_sec": 0.6586851250012842,
-              "pre_legal_overlap_ratio": 0.36542209018121047,
+              "elapsed_sec": 1.7283764999992854,
+              "pre_legal_overlap_ratio": 0.36535555729822083,
               "geometrically_legal": true,
               "decoupling_violations": 36
             },
             {
               "seed": 3,
               "hpwl": 63315.4323848852,
-              "elapsed_sec": 0.5268963750004332,
-              "pre_legal_overlap_ratio": 0.2205677994217066,
+              "elapsed_sec": 1.8241554999985965,
+              "pre_legal_overlap_ratio": 0.22053652272298369,
               "geometrically_legal": true,
               "decoupling_violations": 34
             },
             {
               "seed": 4,
               "hpwl": 64992.977763893614,
-              "elapsed_sec": 0.8803017090012872,
-              "pre_legal_overlap_ratio": 0.24772752353585742,
+              "elapsed_sec": 3.026797999998962,
+              "pre_legal_overlap_ratio": 0.24767252380940644,
               "geometrically_legal": true,
               "decoupling_violations": 36
             },
             {
               "seed": 5,
               "hpwl": 64623.94632442793,
-              "elapsed_sec": 0.7008389169986913,
-              "pre_legal_overlap_ratio": 0.24409868650503974,
+              "elapsed_sec": 1.2249549999996816,
+              "pre_legal_overlap_ratio": 0.24408114221856195,
               "geometrically_legal": true,
               "decoupling_violations": 36
             }
@@ -677,48 +677,48 @@
           "vs_default_pct": -23.373,
           "vs_default_pct_lo": -28.386,
           "vs_default_pct_hi": -17.075,
-          "pre_legal_overlap_ratio": 0.02259,
+          "pre_legal_overlap_ratio": 0.02229,
           "mean_decoupling_violations": 28.2,
-          "mean_sec": 0.3912,
+          "mean_sec": 1.6418,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 18000.20441730722,
-              "elapsed_sec": 0.4393861669996113,
-              "pre_legal_overlap_ratio": 0.02241930820220577,
+              "elapsed_sec": 1.091908708000119,
+              "pre_legal_overlap_ratio": 0.022157979161777627,
               "geometrically_legal": true,
               "decoupling_violations": 27
             },
             {
               "seed": 2,
               "hpwl": 22240.365241119358,
-              "elapsed_sec": 0.39770045899967954,
-              "pre_legal_overlap_ratio": 0.03403722035915603,
+              "elapsed_sec": 2.576848708000398,
+              "pre_legal_overlap_ratio": 0.03376788692792347,
               "geometrically_legal": true,
               "decoupling_violations": 30
             },
             {
               "seed": 3,
               "hpwl": 17280.628837372577,
-              "elapsed_sec": 0.3756155419996503,
-              "pre_legal_overlap_ratio": 0.025008315964607977,
+              "elapsed_sec": 2.146808207999129,
+              "pre_legal_overlap_ratio": 0.024470667875250804,
               "geometrically_legal": true,
               "decoupling_violations": 29
             },
             {
               "seed": 4,
               "hpwl": 18834.963866505615,
-              "elapsed_sec": 0.36430695799936075,
-              "pre_legal_overlap_ratio": 0.010491001671594544,
+              "elapsed_sec": 1.1737242079998396,
+              "pre_legal_overlap_ratio": 0.01031942083382336,
               "geometrically_legal": true,
               "decoupling_violations": 24
             },
             {
               "seed": 5,
               "hpwl": 21680.895683922303,
-              "elapsed_sec": 0.3789865840008133,
-              "pre_legal_overlap_ratio": 0.020985930283874972,
+              "elapsed_sec": 1.2196140840005683,
+              "pre_legal_overlap_ratio": 0.020717220161652294,
               "geometrically_legal": true,
               "decoupling_violations": 31
             }
@@ -730,48 +730,48 @@
           "vs_default_pct": -46.702,
           "vs_default_pct_lo": -53.984,
           "vs_default_pct_hi": -38.574,
-          "pre_legal_overlap_ratio": 0.01419,
+          "pre_legal_overlap_ratio": 0.01416,
           "mean_decoupling_violations": 16.0,
-          "mean_sec": 0.3751,
+          "mean_sec": 1.9762,
           "geometrically_legal_rate": 1.0,
           "instances": [
             {
               "seed": 1,
               "hpwl": 13285.538637004536,
-              "elapsed_sec": 0.3717537079992326,
-              "pre_legal_overlap_ratio": 0.008210307523426597,
+              "elapsed_sec": 3.413348041000063,
+              "pre_legal_overlap_ratio": 0.008211133982215402,
               "geometrically_legal": true,
               "decoupling_violations": 15
             },
             {
               "seed": 2,
               "hpwl": 12647.933970259895,
-              "elapsed_sec": 0.36320995800087985,
-              "pre_legal_overlap_ratio": 0.01051393533768962,
+              "elapsed_sec": 2.2273569170010887,
+              "pre_legal_overlap_ratio": 0.010741694047705523,
               "geometrically_legal": true,
               "decoupling_violations": 15
             },
             {
               "seed": 3,
               "hpwl": 14446.948457141521,
-              "elapsed_sec": 0.37567058300010103,
-              "pre_legal_overlap_ratio": 0.014512571393573929,
+              "elapsed_sec": 1.813472499999989,
+              "pre_legal_overlap_ratio": 0.014384831513919092,
               "geometrically_legal": true,
               "decoupling_violations": 23
             },
             {
               "seed": 4,
               "hpwl": 11912.156395335573,
-              "elapsed_sec": 0.36073570900043705,
-              "pre_legal_overlap_ratio": 0.001193392751991738,
+              "elapsed_sec": 1.139170082999044,
+              "pre_legal_overlap_ratio": 0.0011265395973754544,
               "geometrically_legal": true,
               "decoupling_violations": 10
             },
             {
               "seed": 5,
               "hpwl": 15897.164263833736,
-              "elapsed_sec": 0.4042248749992723,
-              "pre_legal_overlap_ratio": 0.03654436376686002,
+              "elapsed_sec": 1.2878781250001339,
+              "pre_legal_overlap_ratio": 0.0363486088897405,
               "geometrically_legal": true,
               "decoupling_violations": 17
             }
