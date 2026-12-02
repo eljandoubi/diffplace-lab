@@ -15,6 +15,7 @@ from diffplace.studies import (
     run_study_s2,
     run_study_s3,
     run_study_s4,
+    run_study_s4b,
     run_study_s5,
     tune_sa_on_validation,
 )
@@ -112,6 +113,13 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
         assert "mean_post_decoupling_excess" in mode
         assert all(row["geometrically_legal"] for row in mode["instances"])
 
+    s4b_out = run_study_s4b(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
+    assert s4b_out["study"] == "s4b_decoupling_repair"
+    assert (
+        s4b_out["cells"][0]["after_violation_rate"]
+        <= s4b_out["cells"][0]["before_violation_rate"]
+    )
+
     s5_out = run_study_s5(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s5_out["study"] == "s5_structure"
     assert "shuffled_over_structured_gain_ratio" in s5_out["cells"][0]
@@ -139,11 +147,13 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     (tmp_path / "s2_gpu_scaling.json").write_text(json.dumps(s2_out))
     (tmp_path / "s3_ablations.json").write_text(json.dumps(s3_out))
     (tmp_path / "s4_constraints.json").write_text(json.dumps(s4_out))
+    (tmp_path / "s4b_decoupling_repair.json").write_text(json.dumps(s4b_out))
     (tmp_path / "s5_structure.json").write_text(json.dumps(s5_out))
 
     rep_mod = _load_report_module()
     md = rep_mod.render_all(tmp_path)
     assert "S1: Equal wall-clock quality" in md
     assert "S1b: Quadratic-start equal-time comparison" in md
+    assert "S4b: Opt-in decoupling repair" in md
     assert "S5: Shuffled connectivity control" in md
     assert "\u2014" not in md and "\u2013" not in md

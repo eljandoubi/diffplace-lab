@@ -3,10 +3,23 @@
 import numpy as np
 import pytest
 
-from diffplace._cpp import get_cpp_lib, legalise_cpp, legalise_cpp_detailed
-from diffplace.board import Board, Component, KeepOut, check_legality, compute_hpwl
+from diffplace._cpp import (
+    get_cpp_lib,
+    legalise_cpp,
+    legalise_cpp_detailed,
+    repair_decoupling_cpp,
+)
+from diffplace.board import (
+    Board,
+    Component,
+    DecouplingRule,
+    KeepOut,
+    check_legality,
+    compute_hpwl,
+    decoupling_distances,
+)
 from diffplace.generator import make_board
-from diffplace.legaliser_py import legalise_python
+from diffplace.legaliser_py import legalise_python, repair_decoupling_python
 
 
 def test_abi_version() -> None:
@@ -136,6 +149,66 @@ def test_cpp_rejects_grid_indices_outside_integer_range() -> None:
     assert reason == "invalid_input"
     np.testing.assert_array_equal(out_x, np.zeros(1))
     np.testing.assert_array_equal(out_y, np.zeros(1))
+
+
+def test_decoupling_repair_matches_reference_and_preserves_hard_geometry() -> None:
+    board = Board(
+        12.0,
+        12.0,
+        [
+            Component(0, "ic", 2.0, 2.0, [(1.0, 0.0)], True, 5.0, 5.0),
+            Component(1, "cap", 1.0, 1.0, [], False, 2.0, 2.0),
+        ],
+        [],
+        decoupling=[DecouplingRule(1, 0, 0, 2.0)],
+    )
+    x = np.array([5.0, 2.0])
+    y = np.array([5.0, 2.0])
+    before = check_legality(board, x, y)
+
+    c_x, c_y, c_ok = repair_decoupling_cpp(board, x, y)
+    p_x, p_y, p_ok = repair_decoupling_python(board, x, y)
+
+    assert c_ok and p_ok
+    np.testing.assert_allclose(c_x, p_x, rtol=0.0, atol=1e-12)
+    np.testing.assert_allclose(c_y, p_y, rtol=0.0, atol=1e-12)
+    after = check_legality(board, c_x, c_y)
+    assert before["geometrically_legal"] and after["geometrically_legal"]
+    assert before["decoupling_violations"] == 1
+    assert after["decoupling_violations"] <= before["decoupling_violations"]
+    assert c_x[0] == x[0] and c_y[0] == y[0]
+
+
+def test_decoupling_repair_is_noop_for_compliant_and_fixed_capacitors() -> None:
+    compliant = Board(
+        12.0,
+        12.0,
+        [
+            Component(0, "ic", 2.0, 2.0, [(1.0, 0.0)], True, 5.0, 5.0),
+            Component(1, "cap", 1.0, 1.0, [], False, 8.0, 5.0),
+        ],
+        [],
+        decoupling=[DecouplingRule(1, 0, 0, 2.0)],
+    )
+    compliant_x = np.array([5.0, 8.0])
+    compliant_y = np.array([5.0, 5.0])
+    x1, y1, ok1 = repair_decoupling_cpp(compliant, compliant_x, compliant_y)
+    assert ok1
+    np.testing.assert_array_equal(x1, compliant_x)
+    np.testing.assert_array_equal(y1, compliant_y)
+
+    fixed_cap = compliant
+    fixed_cap.components[1].fixed = True
+    fixed_cap.components[1].x = 2.0
+    fixed_cap.components[1].y = 2.0
+    fixed_x = np.array([5.0, 2.0])
+    fixed_y = np.array([5.0, 2.0])
+    x2, y2, ok2 = repair_decoupling_cpp(fixed_cap, fixed_x, fixed_y)
+    assert ok2
+    np.testing.assert_array_equal(x2, fixed_x)
+    np.testing.assert_array_equal(y2, fixed_y)
+    distances, limits = decoupling_distances(fixed_cap, x2, y2)
+    assert distances[0] > limits[0]
 
 
 def test_native_keepout_rejects_exact_touch_accepted_by_area_verifier() -> None:

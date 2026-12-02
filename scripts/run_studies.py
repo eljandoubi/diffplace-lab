@@ -17,6 +17,7 @@ from diffplace.studies import (
     run_study_s2,
     run_study_s3,
     run_study_s4,
+    run_study_s4b,
     run_study_s5,
 )
 
@@ -61,7 +62,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--only",
-        choices=["s1", "s1b", "s2", "s3", "s4", "s5", "cpu_ablations", "all"],
+        choices=[
+            "s1",
+            "s1b",
+            "s2",
+            "s3",
+            "s4",
+            "s4b",
+            "s5",
+            "cpu_ablations",
+            "all",
+        ],
         default="all",
     )
     parser.add_argument(
@@ -105,6 +116,12 @@ def main() -> None:
 
     if args.only in ("s4", "cpu_ablations", "all"):
         _write_json(res_dir / "s4_constraints.json", run_study_s4(n=400, seeds=seeds))
+
+    if args.only in ("s4b", "cpu_ablations", "all"):
+        _write_json(
+            res_dir / "s4b_decoupling_repair.json",
+            run_study_s4b(n=400, seeds=seeds),
+        )
 
     if args.only in ("s5", "cpu_ablations", "all"):
         _write_json(res_dir / "s5_structure.json", run_study_s5(n=400, seeds=seeds))

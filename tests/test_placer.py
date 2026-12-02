@@ -48,3 +48,23 @@ def test_gradient_placer_ablation_modes_run_cleanly() -> None:
             ),
         )
         assert res["post_legality"]["geometrically_legal"] is True
+
+
+def test_gradient_placer_opt_in_decoupling_repair_is_nonincreasing() -> None:
+    board = make_board(seed=41, n=60, utilisation=0.35)
+    base = run_gradient_placer(
+        board, seed=4, config=PlacerConfig(max_iters=80), device="cpu"
+    )
+    repaired = run_gradient_placer(
+        board,
+        seed=4,
+        config=PlacerConfig(max_iters=80, repair_decoupling=True),
+        device="cpu",
+    )
+
+    assert repaired["repair_sec"] > 0.0
+    assert repaired["post_legality"]["geometrically_legal"] is True
+    assert (
+        repaired["post_legality"]["decoupling_violations"]
+        <= base["post_legality"]["decoupling_violations"]
+    )

@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from diffplace._cpp import legalise_cpp
+from diffplace._cpp import legalise_cpp, repair_decoupling_cpp
 from diffplace.baselines import solve_quadratic_unlegalised
 from diffplace.board import Board, check_legality, compute_hpwl
 from diffplace.objectives import (
@@ -43,6 +43,7 @@ class PlacerConfig:
     use_decoupling: bool = True
     stop_on_converge: bool = True
     chunk_size: int = 1024
+    repair_decoupling: bool = False
 
 
 def _sync_if_cuda(dev: torch.device) -> None:
@@ -127,6 +128,15 @@ def run_gradient_placer(
         t_leg0 = time.perf_counter()
         lx, ly, ok = legalise_cpp(board, init_x, init_y)
         t_leg = time.perf_counter() - t_leg0
+        repair_sec = 0.0
+        if cfg.repair_decoupling and ok:
+            t_repair = time.perf_counter()
+            repaired_x, repaired_y, repair_ok = repair_decoupling_cpp(board, lx, ly)
+            repair_sec = time.perf_counter() - t_repair
+            if repair_ok:
+                lx, ly = repaired_x, repaired_y
+            else:
+                ok = False
         total_sec = time.perf_counter() - t_total_start
         hpwl_val = compute_hpwl(board, lx, ly)
         leg_rep = check_legality(board, lx, ly)
@@ -143,6 +153,7 @@ def run_gradient_placer(
             "iter_sec": 0.0,
             "sec_per_iter": 0.0,
             "legal_sec": t_leg,
+            "repair_sec": repair_sec,
             "elapsed_sec": total_sec,
             "final_overlap_ratio": 0.0,
             "pre_legality": leg_rep,
@@ -270,6 +281,15 @@ def run_gradient_placer(
     t_leg0 = time.perf_counter()
     lx, ly, ok = legalise_cpp(board, pre_x, pre_y)
     legal_sec = time.perf_counter() - t_leg0
+    repair_sec = 0.0
+    if cfg.repair_decoupling and ok:
+        t_repair = time.perf_counter()
+        repaired_x, repaired_y, repair_ok = repair_decoupling_cpp(board, lx, ly)
+        repair_sec = time.perf_counter() - t_repair
+        if repair_ok:
+            lx, ly = repaired_x, repaired_y
+        else:
+            ok = False
     total_sec = time.perf_counter() - t_total_start
 
     pre_hpwl = compute_hpwl(board, pre_x, pre_y)
@@ -290,6 +310,7 @@ def run_gradient_placer(
         "iter_sec": iter_sec,
         "sec_per_iter": iter_sec / float(max(1, iters_run)),
         "legal_sec": legal_sec,
+        "repair_sec": repair_sec,
         "elapsed_sec": total_sec,
         "final_overlap_ratio": float(pre_leg["overlap_ratio"]),
         "pre_legality": pre_leg,

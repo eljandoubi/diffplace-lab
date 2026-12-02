@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import os
 import platform
+import time
 from dataclasses import asdict, replace
 from typing import Any
 
 import numpy as np
 import torch
 
+from diffplace._cpp import repair_decoupling_cpp
 from diffplace.baselines import run_quadratic_placement, run_random_placement
 from diffplace.board import Board, board_to_dict, check_legality, compute_hpwl
 from diffplace.generator import make_board, shuffle_connectivity
@@ -792,6 +794,107 @@ def run_study_s4(
 
     return {
         "study": "s4_constraints",
+        "n": n,
+        "utilisations": utils,
+        "seeds": sds,
+        "max_iters": max_iters,
+        "meta": machine_metadata(include_cuda=False),
+        "cells": cells,
+    }
+
+
+def run_study_s4b(
+    n: int = 400,
+    utilisations: list[float] | None = None,
+    seeds: list[int] | None = None,
+    max_iters: int = 260,
+) -> dict[str, Any]:
+    """Measure opt-in decoupling repair on the default S4 instances."""
+    torch.set_num_threads(1)
+    _warmup_kernels()
+    utils = utilisations if utilisations is not None else [0.35, 0.60]
+    sds = seeds if seeds is not None else [1, 2, 3, 4, 5]
+    cfg = PlacerConfig(max_iters=max_iters)
+    cells: list[dict[str, Any]] = []
+
+    for util in utils:
+        instances: list[dict[str, Any]] = []
+        before_hpwls: list[float] = []
+        after_hpwls: list[float] = []
+        before_violations: list[int] = []
+        after_violations: list[int] = []
+        totals: list[int] = []
+        before_excess: list[float] = []
+        after_excess: list[float] = []
+        extra_secs: list[float] = []
+
+        for sd in sds:
+            board = make_board(seed=sd, n=n, utilisation=util)
+            base = run_gradient_placer(board, seed=sd + 1000, config=cfg, device="cpu")
+            before = _require_geometrically_legal(
+                board, base["x"], base["y"], f"S4b before seed {sd}"
+            )
+            t_repair = time.perf_counter()
+            repaired_x, repaired_y, repair_ok = repair_decoupling_cpp(
+                board, base["x"], base["y"]
+            )
+            repair_sec = time.perf_counter() - t_repair
+            if not repair_ok:
+                raise RuntimeError(f"S4b repair failed for seed {sd}.")
+            after = _require_geometrically_legal(
+                board, repaired_x, repaired_y, f"S4b after seed {sd}"
+            )
+            if after["decoupling_violations"] > before["decoupling_violations"]:
+                raise RuntimeError(f"S4b increased violations for seed {sd}.")
+
+            before_hpwl = float(base["hpwl"])
+            after_hpwl = compute_hpwl(board, repaired_x, repaired_y)
+            before_hpwls.append(before_hpwl)
+            after_hpwls.append(after_hpwl)
+            before_violations.append(int(before["decoupling_violations"]))
+            after_violations.append(int(after["decoupling_violations"]))
+            totals.append(int(before["decoupling_total"]))
+            before_excess.append(float(before["decoupling_mean_excess"]))
+            after_excess.append(float(after["decoupling_mean_excess"]))
+            extra_secs.append(float(repair_sec))
+            instances.append(
+                {
+                    "seed": sd,
+                    "before_hpwl": before_hpwl,
+                    "after_hpwl": after_hpwl,
+                    "extra_sec": float(repair_sec),
+                    "before_geometrically_legal": True,
+                    "after_geometrically_legal": bool(after["geometrically_legal"]),
+                    "before_violations": int(before["decoupling_violations"]),
+                    "after_violations": int(after["decoupling_violations"]),
+                    "before_mean_excess": float(before["decoupling_mean_excess"]),
+                    "after_mean_excess": float(after["decoupling_mean_excess"]),
+                    "decoupling_total": int(before["decoupling_total"]),
+                }
+            )
+
+        hpwl_change = paired_ratio_ci(after_hpwls, before_hpwls, seed=920)
+        pair_total = max(1, sum(totals))
+        cells.append(
+            {
+                "n": n,
+                "utilisation": util,
+                "n_seeds": len(sds),
+                "before_violation_rate": sum(before_violations) / pair_total,
+                "after_violation_rate": sum(after_violations) / pair_total,
+                "before_mean_excess": float(np.mean(before_excess)),
+                "after_mean_excess": float(np.mean(after_excess)),
+                "hpwl_change_pct": hpwl_change["pct_change"],
+                "hpwl_change_pct_lo": hpwl_change["pct_lo"],
+                "hpwl_change_pct_hi": hpwl_change["pct_hi"],
+                "mean_extra_sec": float(np.mean(extra_secs)),
+                "max_extra_sec": float(np.max(extra_secs)),
+                "instances": instances,
+            }
+        )
+
+    return {
+        "study": "s4b_decoupling_repair",
         "n": n,
         "utilisations": utils,
         "seeds": sds,

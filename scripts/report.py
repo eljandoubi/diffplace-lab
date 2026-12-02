@@ -141,6 +141,32 @@ def format_s4_table(s4: dict) -> str:
     return "\n".join(lines)
 
 
+def format_s4b_table(s4b: dict) -> str:
+    """Render the opt-in S4b decoupling repair comparison."""
+    hdr = (
+        "| Util | Violation rate before | after | Mean excess before (mm) "
+        "| after | HPWL change (95% CI) | Mean extra time (s) |"
+    )
+    lines = [hdr, "|---:|---:|---:|---:|---:|---:|---:|"]
+    for cell in s4b["cells"]:
+        ci_s = format_interval(
+            cell["hpwl_change_pct_lo"],
+            cell["hpwl_change_pct_hi"],
+            decimals=2,
+            suffix="%",
+        )
+        lines.append(
+            f"| {cell['utilisation']:.2f} "
+            f"| {100.0 * cell['before_violation_rate']:.1f}% "
+            f"| {100.0 * cell['after_violation_rate']:.1f}% "
+            f"| {cell['before_mean_excess']:.3f} "
+            f"| {cell['after_mean_excess']:.3f} "
+            f"| {cell['hpwl_change_pct']:+.2f}% ({ci_s}) "
+            f"| {cell['mean_extra_sec']:.4f} |"
+        )
+    return "\n".join(lines)
+
+
 def format_s5_table(s5: dict) -> str:
     """Render Markdown table for Study S5 structured vs shuffled netlists."""
     hdr = (
@@ -196,6 +222,12 @@ def render_all(results_dir: Path) -> str:
     if p4.exists():
         sections.append(
             "### S4: Constraint cost\n\n" + format_s4_table(json.loads(p4.read_text()))
+        )
+    p4b = results_dir / "s4b_decoupling_repair.json"
+    if p4b.exists():
+        sections.append(
+            "### S4b: Opt-in decoupling repair\n\n"
+            + format_s4b_table(json.loads(p4b.read_text()))
         )
     p5 = results_dir / "s5_structure.json"
     if p5.exists():

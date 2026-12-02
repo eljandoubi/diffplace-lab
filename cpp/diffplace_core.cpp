@@ -416,6 +416,143 @@ int legalise_impl(
     return kLegalisationFailed;
 }
 
+int count_decoupling_violations(
+    int n_dec, const int32_t* dec_cap, const int32_t* dec_ic,
+    const double* dec_dx, const double* dec_dy, const double* dec_dmax,
+    const double* xs, const double* ys
+) {
+    int total = 0;
+    const double tol = 1e-7;
+    for (int r = 0; r < n_dec; ++r) {
+        int cap = dec_cap[r];
+        int ic = dec_ic[r];
+        double dx = xs[cap] - (xs[ic] + dec_dx[r]);
+        double dy = ys[cap] - (ys[ic] + dec_dy[r]);
+        if (std::hypot(dx, dy) > dec_dmax[r] + tol) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+int repair_decoupling_impl(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    const double* x_in, const double* y_in,
+    int n_ko, const double* ko_xywh,
+    int n_dec, const int32_t* dec_cap, const int32_t* dec_ic,
+    const double* dec_dx, const double* dec_dy, const double* dec_dmax,
+    double* out_x, double* out_y
+) {
+    int status = validate_fixed_geometry(
+        n, bw, bh, clearance, margin, w, h, fixed, x0, y0, n_ko, ko_xywh
+    );
+    if (status != kLegalisationOk || n_dec < 0) {
+        return kLegalisationFailed;
+    }
+    double step = std::max(0.25, std::min(1.0, 0.012 * std::min(bw, bh)));
+    for (int r = 0; r < n_dec; ++r) {
+        if (dec_cap[r] < 0 || dec_cap[r] >= n ||
+            dec_ic[r] < 0 || dec_ic[r] >= n ||
+            !std::isfinite(dec_dmax[r]) || dec_dmax[r] <= 0.0 ||
+            std::ceil(dec_dmax[r] / step) >= std::numeric_limits<int>::max() - 1 ||
+            !std::isfinite(dec_dx[r]) || !std::isfinite(dec_dy[r])) {
+            return kLegalisationFailed;
+        }
+    }
+
+    std::copy(x_in, x_in + n, out_x);
+    std::copy(y_in, y_in + n, out_y);
+    GridHash grid(bw, bh, clearance, margin, 1e-6);
+    for (int cid = 0; cid < n; ++cid) {
+        if (!std::isfinite(out_x[cid]) || !std::isfinite(out_y[cid]) ||
+            !grid.feasible(
+                cid, out_x[cid], out_y[cid], w, h, out_x, out_y,
+                n_ko, ko_xywh
+            )) {
+            return kLegalisationFailed;
+        }
+        if (fixed[cid] &&
+            (std::abs(out_x[cid] - x0[cid]) > 1e-7 ||
+             std::abs(out_y[cid] - y0[cid]) > 1e-7)) {
+            return kLegalisationFailed;
+        }
+        grid.insert(cid, out_x[cid], out_y[cid], w[cid], h[cid]);
+    }
+
+    for (int r = 0; r < n_dec; ++r) {
+        int cap = dec_cap[r];
+        int ic = dec_ic[r];
+        if (fixed[cap]) {
+            continue;
+        }
+
+        double pin_x = out_x[ic] + dec_dx[r];
+        double pin_y = out_y[ic] + dec_dy[r];
+        double old_x = out_x[cap];
+        double old_y = out_y[cap];
+        double old_d = std::hypot(old_x - pin_x, old_y - pin_y);
+        if (old_d <= dec_dmax[r] + 1e-7) {
+            continue;
+        }
+
+        int old_violations = count_decoupling_violations(
+            n_dec, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, out_x, out_y
+        );
+        int max_r = static_cast<int>(std::ceil(dec_dmax[r] / step)) + 1;
+        double best_d2 = std::numeric_limits<double>::infinity();
+        double best_x = old_x;
+        double best_y = old_y;
+        grid.remove(cap, old_x, old_y, w[cap], h[cap]);
+
+        auto try_candidate = [&](double candidate_x, double candidate_y) {
+            double from_pin_x = candidate_x - pin_x;
+            double from_pin_y = candidate_y - pin_y;
+            if (std::hypot(from_pin_x, from_pin_y) > dec_dmax[r] + 1e-7 ||
+                !grid.feasible(
+                    cap, candidate_x, candidate_y, w, h, out_x, out_y,
+                    n_ko, ko_xywh
+                )) {
+                return;
+            }
+            double old_dx = candidate_x - old_x;
+            double old_dy = candidate_y - old_y;
+            double candidate_d2 = old_dx * old_dx + old_dy * old_dy;
+            if (candidate_d2 >= best_d2 - 1e-12) {
+                return;
+            }
+            out_x[cap] = candidate_x;
+            out_y[cap] = candidate_y;
+            int candidate_violations = count_decoupling_violations(
+                n_dec, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax, out_x, out_y
+            );
+            if (candidate_violations <= old_violations) {
+                best_d2 = candidate_d2;
+                best_x = candidate_x;
+                best_y = candidate_y;
+            }
+        };
+
+        try_candidate(pin_x, pin_y);
+        for (int ring = 1; ring <= max_r; ++ring) {
+            for (int dx = -ring; dx <= ring; ++dx) {
+                try_candidate(pin_x + dx * step, pin_y - ring * step);
+                try_candidate(pin_x + dx * step, pin_y + ring * step);
+            }
+            for (int dy = -ring + 1; dy < ring; ++dy) {
+                try_candidate(pin_x - ring * step, pin_y + dy * step);
+                try_candidate(pin_x + ring * step, pin_y + dy * step);
+            }
+        }
+        out_x[cap] = best_x;
+        out_y[cap] = best_y;
+        grid.insert(cap, best_x, best_y, w[cap], h[cap]);
+    }
+
+    return kLegalisationOk;
+}
+
 double compute_net_span(
     int e,
     const int32_t* net_offsets,
@@ -933,6 +1070,25 @@ int diffplace_legalise(
         n, bw, bh, clearance, margin,
         w, h, fixed, x0, y0, tx, ty,
         n_ko, ko_xywh, out_x, out_y
+    );
+}
+
+int diffplace_repair_decoupling(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    const double* x_in, const double* y_in,
+    int n_ko, const double* ko_xywh,
+    int n_dec, const int32_t* dec_cap, const int32_t* dec_ic,
+    const double* dec_dx, const double* dec_dy, const double* dec_dmax,
+    double* out_x, double* out_y
+) {
+    return repair_decoupling_impl(
+        n, bw, bh, clearance, margin,
+        w, h, fixed, x0, y0, x_in, y_in,
+        n_ko, ko_xywh,
+        n_dec, dec_cap, dec_ic, dec_dx, dec_dy, dec_dmax,
+        out_x, out_y
     );
 }
 
