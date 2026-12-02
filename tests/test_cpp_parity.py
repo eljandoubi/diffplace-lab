@@ -238,3 +238,35 @@ def test_native_keepout_rejects_exact_touch_accepted_by_area_verifier() -> None:
     assert ok is True
     assert not np.array_equal(out_x, target_x) or not np.array_equal(out_y, target_y)
     assert check_legality(board, out_x, out_y)["geometrically_legal"] is True
+
+
+def test_decoupling_repair_keeps_the_count_but_can_raise_total_excess() -> None:
+    board = Board(
+        20.0,
+        20.0,
+        [
+            Component(0, "ic", 2.0, 2.0, [(1.0, 0.0)], True, 5.0, 10.0),
+            Component(1, "cap", 0.1, 0.1, [], False, 9.1, 10.0),
+            Component(2, "ic", 0.1, 0.1, [(0.0, 0.0)], True, 12.0, 10.0),
+        ],
+        [],
+        keepouts=[KeepOut(8.5, 10.0, 1.06, 3.2)],
+        decoupling=[DecouplingRule(1, 0, 0, 3.0), DecouplingRule(1, 2, 0, 3.0)],
+    )
+    x = np.array([5.0, 9.1, 12.0])
+    y = np.array([10.0, 10.0, 10.0])
+
+    def count_and_excess(px: np.ndarray, py: np.ndarray) -> tuple[int, float]:
+        distances, limits = decoupling_distances(board, px, py)
+        excess = np.maximum(distances - limits, 0.0)
+        return int(np.count_nonzero(excess > 1e-7)), float(excess.sum())
+
+    count_before, excess_before = count_and_excess(x, y)
+    assert count_before == 1
+    assert excess_before == pytest.approx(0.1)
+    for repair in (repair_decoupling_cpp, repair_decoupling_python):
+        r_x, r_y, ok = repair(board, x, y)
+        count_after, excess_after = count_and_excess(r_x, r_y)
+        assert ok
+        assert count_after == 1
+        assert excess_after == pytest.approx(0.25)
