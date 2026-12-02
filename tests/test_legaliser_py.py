@@ -26,7 +26,7 @@ def test_python_legaliser_satisfies_all_hard_constraints(
         lx, ly, ok, reason = legalise_python_detailed(board, x_in, y_in)
         assert ok is True and reason == "ok"
         rep = check_legality(board, lx, ly)
-        assert rep["legal"] is True
+        assert rep["geometrically_legal"] is True
         assert rep["component_overlap_area"] == 0.0
         assert rep["keepout_overlap_area"] == 0.0
         assert rep["boundary_violation"] == 0.0

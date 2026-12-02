@@ -44,6 +44,6 @@ def test_quadratic_beats_random_on_structured_board() -> None:
     r_res = run_random_placement(board, seed=33)
     assert q_res["legal_ok"] is True
     assert r_res["legal_ok"] is True
-    assert check_legality(board, q_res["x"], q_res["y"])["legal"] is True
-    assert check_legality(board, r_res["x"], r_res["y"])["legal"] is True
+    assert check_legality(board, q_res["x"], q_res["y"])["geometrically_legal"] is True
+    assert check_legality(board, r_res["x"], r_res["y"])["geometrically_legal"] is True
     assert q_res["hpwl"] < r_res["hpwl"]

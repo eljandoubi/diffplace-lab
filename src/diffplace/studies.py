@@ -44,6 +44,16 @@ def _warmup_kernels() -> None:
     run_simulated_annealing(b, seed=1, budget_sec=0.0, max_moves=200)
 
 
+def _require_geometrically_legal(
+    board: Board, x: np.ndarray, y: np.ndarray, label: str
+) -> dict[str, Any]:
+    """Recheck returned coordinates and stop a study on hard-geometry failure."""
+    report = check_legality(board, x, y)
+    if not report["geometrically_legal"]:
+        raise RuntimeError(f"{label} failed geometric legality.")
+    return report
+
+
 def tune_sa_on_validation(
     val_seeds: list[int] | None = None,
     val_sizes: list[int] | None = None,
@@ -180,14 +190,14 @@ def run_study_s1(
                     inst_legs[m_name] = leg
                     per_method_hpwl[m_name].append(hp)
                     per_method_sec[m_name].append(float(msec))
-                    per_method_legal[m_name].append(bool(leg["legal"]))
+                    per_method_legal[m_name].append(bool(leg["geometrically_legal"]))
                     per_method_dec_v[m_name].append(int(leg["decoupling_violations"]))
 
                 per_method_dec_tot.append(len(board.decoupling))
                 legal_candidates = [
                     inst_hpwls[m_name]
                     for m_name in methods
-                    if inst_legs[m_name]["legal"]
+                    if inst_legs[m_name]["geometrically_legal"]
                 ]
                 best_h = (
                     min(legal_candidates) if legal_candidates else inst_hpwls["grad"]
@@ -207,7 +217,10 @@ def run_study_s1(
                             k: int(inst_legs[k]["decoupling_violations"])
                             for k in methods
                         },
-                        "legal": {k: bool(inst_legs[k]["legal"]) for k in methods},
+                        "geometrically_legal": {
+                            k: bool(inst_legs[k]["geometrically_legal"])
+                            for k in methods
+                        },
                     }
                 )
 
@@ -237,7 +250,9 @@ def run_study_s1(
                     "ratio_to_best_lo": round(ratio_best["ratio_lo"], 4),
                     "ratio_to_best_hi": round(ratio_best["ratio_hi"], 4),
                     "mean_sec": round(sec_stats["mean"], 5),
-                    "legal_rate": round(float(np.mean(per_method_legal[m_name])), 3),
+                    "geometrically_legal_rate": round(
+                        float(np.mean(per_method_legal[m_name])), 3
+                    ),
                     "mean_decoupling_violations": round(float(np.mean(dec_v_list)), 2),
                     "mean_decoupling_total": round(
                         float(np.mean(per_method_dec_tot)), 2
@@ -327,7 +342,7 @@ def run_study_s1b(
                     board, seed=sd + 1000, config=p_cfg, device="cpu"
                 )
                 grad_leg = check_legality(board, grad["x"], grad["y"])
-                if not grad["legal_ok"] or not grad_leg["legal"]:
+                if not grad["legal_ok"] or not grad_leg["geometrically_legal"]:
                     raise RuntimeError(
                         f"S1b gradient placement failed hard legality for seed {sd}, "
                         f"N={n}, utilisation={util}."
@@ -338,7 +353,7 @@ def run_study_s1b(
                     board, seed=sd + 2000, budget_sec=budget, params=sa_params
                 )
                 sa_leg = check_legality(board, sa["x"], sa["y"])
-                if not sa["legal_ok"] or not sa_leg["legal"]:
+                if not sa["legal_ok"] or not sa_leg["geometrically_legal"]:
                     raise RuntimeError(
                         f"S1b SA placement failed hard legality for seed {sd}, "
                         f"N={n}, utilisation={util}."
@@ -362,8 +377,10 @@ def run_study_s1b(
                         "gradient_sec": budget,
                         "sa_sec": float(sa["elapsed_sec"]),
                         "sa_overrun_fraction": overrun_fractions[-1],
-                        "gradient_geometrically_legal": bool(grad_leg["legal"]),
-                        "sa_geometrically_legal": bool(sa_leg["legal"]),
+                        "gradient_geometrically_legal": bool(
+                            grad_leg["geometrically_legal"]
+                        ),
+                        "sa_geometrically_legal": bool(sa_leg["geometrically_legal"]),
                         "gradient_decoupling_violations": int(
                             grad_leg["decoupling_violations"]
                         ),
@@ -561,24 +578,42 @@ def run_study_s3(
         pre_ov_by_var: dict[str, list[float]] = {}
         sec_by_var: dict[str, list[float]] = {}
         dec_by_var: dict[str, list[int]] = {}
+        instances_by_var: dict[str, list[dict[str, Any]]] = {}
 
         for v_name, cfg in variants:
             hpwls: list[float] = []
             ovs: list[float] = []
             secs: list[float] = []
             decs: list[int] = []
+            instances: list[dict[str, Any]] = []
             for sd, board in zip(sds, boards, strict=True):
                 res = run_gradient_placer(
                     board, seed=sd + 1000, config=cfg, device="cpu"
                 )
+                post = _require_geometrically_legal(
+                    board, res["x"], res["y"], f"S3 {v_name} seed {sd}"
+                )
+                if not res["legal_ok"]:
+                    raise RuntimeError(f"S3 {v_name} seed {sd} legaliser failed.")
                 hpwls.append(float(res["hpwl"]))
                 ovs.append(float(res["final_overlap_ratio"]))
                 secs.append(float(res["elapsed_sec"]))
-                decs.append(int(res["post_legality"]["decoupling_violations"]))
+                decs.append(int(post["decoupling_violations"]))
+                instances.append(
+                    {
+                        "seed": sd,
+                        "hpwl": float(res["hpwl"]),
+                        "elapsed_sec": float(res["elapsed_sec"]),
+                        "pre_legal_overlap_ratio": float(res["final_overlap_ratio"]),
+                        "geometrically_legal": bool(post["geometrically_legal"]),
+                        "decoupling_violations": int(post["decoupling_violations"]),
+                    }
+                )
             hpwl_by_var[v_name] = hpwls
             pre_ov_by_var[v_name] = ovs
             sec_by_var[v_name] = secs
             dec_by_var[v_name] = decs
+            instances_by_var[v_name] = instances
 
         base_hpwls = hpwl_by_var["annealed_ramped_centre"]
         var_rows: list[dict[str, Any]] = []
@@ -598,6 +633,8 @@ def run_study_s3(
                         float(np.mean(dec_by_var[v_name])), 2
                     ),
                     "mean_sec": round(float(np.mean(sec_by_var[v_name])), 4),
+                    "geometrically_legal_rate": 1.0,
+                    "instances": instances_by_var[v_name],
                 }
             )
         cells.append({"n": n, "utilisation": util, "variants": var_rows})
@@ -649,11 +686,19 @@ def run_study_s4(
             pre_dec_v: list[int] = []
             post_dec_v: list[int] = []
             dec_totals: list[int] = []
+            pre_dec_excess: list[float] = []
+            post_dec_excess: list[float] = []
+            instances: list[dict[str, Any]] = []
 
             for sd, board in zip(sds, boards, strict=True):
                 res = run_gradient_placer(
                     board, seed=sd + 1000, config=cfg, device="cpu"
                 )
+                post = _require_geometrically_legal(
+                    board, res["x"], res["y"], f"S4 {m_name} seed {sd}"
+                )
+                if not res["legal_ok"]:
+                    raise RuntimeError(f"S4 {m_name} seed {sd} legaliser failed.")
                 pre_hpwls.append(float(res["pre_hpwl"]))
                 post_hpwls.append(float(res["hpwl"]))
                 pre_ko_areas.append(float(res["pre_legality"]["keepout_overlap_area"]))
@@ -661,8 +706,33 @@ def run_study_s4(
                     float(res["post_legality"]["keepout_overlap_area"])
                 )
                 pre_dec_v.append(int(res["pre_legality"]["decoupling_violations"]))
-                post_dec_v.append(int(res["post_legality"]["decoupling_violations"]))
-                dec_totals.append(int(res["post_legality"]["decoupling_total"]))
+                post_dec_v.append(int(post["decoupling_violations"]))
+                dec_totals.append(int(post["decoupling_total"]))
+                pre_dec_excess.append(
+                    float(res["pre_legality"]["decoupling_mean_excess"])
+                )
+                post_dec_excess.append(float(post["decoupling_mean_excess"]))
+                instances.append(
+                    {
+                        "seed": sd,
+                        "pre_hpwl": float(res["pre_hpwl"]),
+                        "post_hpwl": float(res["hpwl"]),
+                        "elapsed_sec": float(res["elapsed_sec"]),
+                        "geometrically_legal": bool(post["geometrically_legal"]),
+                        "pre_decoupling_violations": int(
+                            res["pre_legality"]["decoupling_violations"]
+                        ),
+                        "post_decoupling_violations": int(
+                            post["decoupling_violations"]
+                        ),
+                        "pre_decoupling_mean_excess": float(
+                            res["pre_legality"]["decoupling_mean_excess"]
+                        ),
+                        "post_decoupling_mean_excess": float(
+                            post["decoupling_mean_excess"]
+                        ),
+                    }
+                )
 
             post_hpwl_map[m_name] = post_hpwls
             tot_pairs = max(1, sum(dec_totals))
@@ -683,7 +753,13 @@ def run_study_s4(
                 ),
                 "mean_pre_decoupling_violations": round(float(np.mean(pre_dec_v)), 2),
                 "mean_post_decoupling_violations": round(float(np.mean(post_dec_v)), 2),
+                "mean_pre_decoupling_excess": round(float(np.mean(pre_dec_excess)), 4),
+                "mean_post_decoupling_excess": round(
+                    float(np.mean(post_dec_excess)), 4
+                ),
                 "mean_decoupling_total": round(float(np.mean(dec_totals)), 2),
+                "geometrically_legal_rate": 1.0,
+                "instances": instances,
             }
 
         ref_none = post_hpwl_map["none"]
@@ -741,12 +817,37 @@ def run_study_s5(
                 b_shuf, seed=sd + 1000, config=cfg, device="cpu"
             )
 
+            placements = [
+                ("structured random", r_str, b_str),
+                ("structured gradient", g_str, b_str),
+                ("shuffled random", r_shuf, b_shuf),
+                ("shuffled gradient", g_shuf, b_shuf),
+            ]
+            legality: dict[str, dict[str, Any]] = {}
+            for label, result, board in placements:
+                legality[label] = _require_geometrically_legal(
+                    board,
+                    result["x"],
+                    result["y"],
+                    f"S5 {label} seed {sd}",
+                )
+                if not result["legal_ok"]:
+                    raise RuntimeError(f"S5 {label} seed {sd} legaliser failed.")
+
             values = {
                 "seed": sd,
                 "structured_random_hpwl": float(r_str["hpwl"]),
                 "structured_grad_hpwl": float(g_str["hpwl"]),
                 "shuffled_random_hpwl": float(r_shuf["hpwl"]),
                 "shuffled_grad_hpwl": float(g_shuf["hpwl"]),
+                "structured_random_sec": float(r_str["elapsed_sec"]),
+                "structured_grad_sec": float(g_str["elapsed_sec"]),
+                "shuffled_random_sec": float(r_shuf["elapsed_sec"]),
+                "shuffled_grad_sec": float(g_shuf["elapsed_sec"]),
+                "geometrically_legal": {
+                    label: bool(report["geometrically_legal"])
+                    for label, report in legality.items()
+                },
             }
             instances.append(values)
             str_rand.append(values["structured_random_hpwl"])

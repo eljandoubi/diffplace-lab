@@ -54,7 +54,7 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     assert layout is not None and "grad_hpwl" in layout
     for c in s1_out["cells"]:
         for m_name in ("random", "quadratic", "sa_1x", "sa_4x", "grad"):
-            assert c["methods"][m_name]["legal_rate"] == 1.0
+            assert c["methods"][m_name]["geometrically_legal_rate"] == 1.0
 
     s1b_out = run_study_s1b(
         sizes=[20],
@@ -84,10 +84,18 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
     s3_out = run_study_s3(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s3_out["study"] == "s3_ablations"
     assert len(s3_out["cells"][0]["variants"]) == 7
+    assert all(
+        row["geometrically_legal"]
+        for variant in s3_out["cells"][0]["variants"]
+        for row in variant["instances"]
+    )
 
     s4_out = run_study_s4(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s4_out["study"] == "s4_constraints"
     assert len(s4_out["cells"][0]["modes"]) == 4
+    for mode in s4_out["cells"][0]["modes"]:
+        assert "mean_post_decoupling_excess" in mode
+        assert all(row["geometrically_legal"] for row in mode["instances"])
 
     s5_out = run_study_s5(n=20, utilisations=[0.35], seeds=[1, 2], max_iters=12)
     assert s5_out["study"] == "s5_structure"
@@ -108,6 +116,8 @@ def test_all_study_schemas_and_report_tables(tmp_path: Path) -> None:
         round(recomputed["ratio"], 4)
         == s5_out["cells"][0]["shuffled_over_structured_gain_ratio"]
     )
+    for row in s5_instances:
+        assert all(row["geometrically_legal"].values())
 
     (tmp_path / "s1_equal_time.json").write_text(json.dumps(s1_out))
     (tmp_path / "s1b_quadratic_equal_time.json").write_text(json.dumps(s1b_out))

@@ -141,7 +141,7 @@ def run_simulated_annealing(
     return {
         "x": out_x,
         "y": out_y,
-        "legal_ok": bool(ok == 1 and final_legality["legal"]),
+        "legal_ok": bool(ok == 1 and final_legality["geometrically_legal"]),
         "post_legality": final_legality,
         "initial_hpwl": float(stats[0]),
         "best_hpwl": float(stats[1]),

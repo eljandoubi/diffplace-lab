@@ -18,7 +18,7 @@ def test_gradient_placer_produces_legal_placement_beating_random(util: float) ->
         device="cpu",
     )
     assert grad_res["legal_ok"] is True
-    assert grad_res["post_legality"]["legal"] is True
+    assert grad_res["post_legality"]["geometrically_legal"] is True
     assert grad_res["post_legality"]["component_overlap_area"] == 0.0
     assert grad_res["post_legality"]["keepout_overlap_area"] == 0.0
     assert grad_res["post_legality"]["boundary_violation"] == 0.0
@@ -34,7 +34,7 @@ def test_gradient_placer_ablation_modes_run_cleanly() -> None:
             seed=1,
             config=PlacerConfig(max_iters=40, gamma_schedule=g_sched),
         )
-        assert res["post_legality"]["legal"] is True
+        assert res["post_legality"]["geometrically_legal"] is True
 
     for l_sched, init_m in [("fixed_low", "random"), ("fixed_high", "quadratic")]:
         res = run_gradient_placer(
@@ -44,4 +44,4 @@ def test_gradient_placer_ablation_modes_run_cleanly() -> None:
                 max_iters=40, lambda_schedule=l_sched, init_mode=init_m
             ),
         )
-        assert res["post_legality"]["legal"] is True
+        assert res["post_legality"]["geometrically_legal"] is True

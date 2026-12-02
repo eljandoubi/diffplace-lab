@@ -27,7 +27,7 @@ def test_sa_legality_improvement_and_best_tracking(n: int, util: float) -> None:
 
     rep = check_legality(board, res["x"], res["y"])
     assert res["post_legality"] == rep
-    assert rep["legal"] is True
+    assert rep["geometrically_legal"] is True
     assert rep["component_overlap_area"] == 0.0
     assert rep["keepout_overlap_area"] == 0.0
     assert rep["boundary_violation"] == 0.0
@@ -52,7 +52,9 @@ def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
     # Wall-clock budget check every 1000 moves stops cleanly and returns a legal board.
     r_timed = run_simulated_annealing(board, seed=78, budget_sec=0.08)
     assert r_timed["total_moves"] >= 1000
-    assert check_legality(board, r_timed["x"], r_timed["y"])["legal"] is True
+    assert (
+        check_legality(board, r_timed["x"], r_timed["y"])["geometrically_legal"] is True
+    )
 
     # Pure shift moves (p_swap=0.0) must also lower HPWL substantially on their own.
     r_shift = run_simulated_annealing(

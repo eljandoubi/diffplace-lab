@@ -267,19 +267,21 @@ def check_legality(
     if len(dist):
         excess = np.maximum(0.0, dist - d_max)
         dec_violations = int(np.sum(dist > d_max + tol))
+        dec_mean_excess = float(np.mean(excess))
         dec_max_excess = float(np.max(excess))
     else:
         dec_violations = 0
+        dec_mean_excess = 0.0
         dec_max_excess = 0.0
 
-    legal = (
+    geometrically_legal = (
         fixed_moved <= tol
         and boundary_violation <= tol
         and keepout_area <= tol
         and comp_overlap <= tol
     )
     return {
-        "legal": bool(legal),
+        "geometrically_legal": bool(geometrically_legal),
         "fixed_moved": fixed_moved,
         "boundary_violation": boundary_violation,
         "keepout_overlap_area": keepout_area,
@@ -287,6 +289,7 @@ def check_legality(
         "overlap_ratio": comp_overlap / max(total_comp_area, 1e-12),
         "decoupling_violations": dec_violations,
         "decoupling_total": len(board.decoupling),
+        "decoupling_mean_excess": dec_mean_excess,
         "decoupling_max_excess": dec_max_excess,
     }
 

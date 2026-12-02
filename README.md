@@ -7,15 +7,15 @@ When does gradient-based placement with smooth wirelength and an overlap penalty
 Committed before running the benchmark studies. Every threshold below is fixed in advance and tested over 5 seeded board instances per cell using 10,000-resample paired sum-ratio 95% bootstrap intervals. A verdict is yes when the whole interval satisfies the hypothesis criterion, no when the whole interval violates it, and inconclusive otherwise.
 
 1. H1: For $N \ge 400$, the gradient placer followed by legalisation reaches a legal half-perimeter wirelength (HPWL) at least 5% lower than simulated annealing (SA) at equal wall-clock time on one CPU thread, with the paired 95% interval excluding 0%.
-2. H2: For $N \le 100$, SA at equal wall-clock time is not worse than the gradient placer (SA legal HPWL is less than or equal to the gradient placer, or the paired 95% interval includes 0%).
+2. H2: For $N \le 100$, SA at equal wall-clock time is not worse than the gradient placer (SA geometrically legal HPWL is less than or equal to the gradient placer, or the paired 95% interval includes 0%).
 3. H3: Legalisation raises the gradient placer HPWL by at most 5% at board utilisation 0.35 and by more than 5% at board utilisation 0.60.
 4. H4: Gradient iteration time on the GPU is at least 5 times lower than on one CPU thread at $N = 1600$ and not lower at $N = 50$.
-5. H5: At $N = 400$, fixing the wirelength smoothing parameter $\gamma$ to its final small value ($0.005 \min(W, H)$) ends with a legal HPWL at least 3% higher than geometric $\gamma$ annealing.
+5. H5: At $N = 400$, fixing the wirelength smoothing parameter $\gamma$ to its final small value ($0.005 \min(W, H)$) ends with a geometrically legal HPWL at least 3% higher than geometric $\gamma$ annealing.
 6. H6: At $N = 400$, when active nets are re-wired at random while preserving net degrees and per-component pin counts, the relative HPWL reduction of the gradient placer over random legalised placement is at most half of its reduction on structured boards.
 
 ## Results
 
-Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% bootstrap intervals):
+Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% bootstrap intervals). Here, geometrically legal means only that hard geometry passes. Decoupling is a separate soft rule, and every HPWL comparison is conditional on both methods allowing decoupling violations.
 
 - H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. At $N=3200, u=0.35$, one gradient run takes `65.64 s`, while the compiled annealer uses the same measured wall-clock budget. S3 compares gradient start variants at a fixed iteration count, not at equal wall-clock time; its `init_quadratic` result does not test H1.
 - H2 (not rejected, noninferiority not claimed): At $N=50$ and $N=100$, the intervals at $u=0.35$ contain 0%, at `[-7.2, 10.0]%` and `[-2.2, 41.8]%`. The $u=0.60$ intervals are positive at `[5.9, 41.6]%` and `[4.1, 34.3]%`. No noninferiority margin was fixed in advance, so these results do not reject H2, but they do not establish noninferiority.
@@ -26,7 +26,7 @@ Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% 
 
 ### S1: Equal wall-clock quality
 
-Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `results/s1_equal_time.json`; SA tuned on disjoint seeds `101` to `103` in `results/sa_tuning.json`: `c_t0=1.0, r_cool=2e-4, p_swap=0.1, s_scale=0.35, dec_weight=4.0`). Columns `Random` through `Grad` report legal HPWL divided by the best legal HPWL on each instance; all 350 runs (`100%`) produced strictly legal placements.
+Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `results/s1_equal_time.json`; SA tuned on disjoint seeds `101` to `103` in `results/sa_tuning.json`: `c_t0=1.0, r_cool=2e-4, p_swap=0.1, s_scale=0.35, dec_weight=4.0`). Columns `Random` through `Grad` report geometrically legal HPWL divided by the best geometrically legal HPWL on each instance; all 350 runs (`100%`) produced geometrically legal placements.
 
 | Util | N | Random | Quadratic | SA (1x) | SA (4x) | Grad | Grad vs SA (1x) | Grad time (s) | Dec viol (SA1 / Grad) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -91,7 +91,7 @@ Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u =
 
 Measured at $N = 400$ over seeds `1` to `5` (`results/s3_ablations.json`, `1` CPU thread).
 
-| Util | Variant | Legal HPWL (mm) | vs default (95% CI) | Pre-legal overlap | Dec viol |
+| Util | Variant | Geometrically legal HPWL (mm) | vs default (95% CI) | Before legalisation overlap | Dec viol |
 |---:|---|---:|---:|---:|---:|
 | 0.35 | `annealed_ramped_centre` | 18241.5 | +0.0% (0.0%) | 0.0100 | 17.6 |
 | 0.35 | `gamma_fixed_small` | 17747.1 | -2.7% ([-5.9, 1.2]%) | 0.0098 | 14.6 |
@@ -110,18 +110,18 @@ Measured at $N = 400$ over seeds `1` to `5` (`results/s3_ablations.json`, `1` CP
 
 ### S4: Constraint cost
 
-Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.6` decoupling pairs per board on average). Legal keep-out overlap area is `0.00 mm^2` in every mode.
+Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.6` decoupling pairs per board on average). Post-legalisation keep-out overlap area is `0.00 mm^2` in every mode.
 
-| Util | Penalties | Pre HPWL | Legal HPWL | vs none (95% CI) | Pre keep-out area (mm^2) | Pre dec viol rate | Legal dec viol rate |
+| Util | Penalties | Pre HPWL | Geometrically legal HPWL | vs none (95% CI) | Pre keep-out area (mm^2) | Pre legalisation dec viol / mean excess (mm) | Post legalisation dec viol / mean excess (mm) |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 0.35 | `none` | 16519.4 | 17403.2 | +0.0% (0.0%) | 232.19 | 92.9% | 93.4% |
-| 0.35 | `keepout_only` | 17640.8 | 17807.7 | +2.3% ([-1.5, 6.4]%) | 7.92 | 97.0% | 96.0% |
-| 0.35 | `decoupling_only` | 16998.9 | 18197.3 | +4.6% ([1.6, 7.2]%) | 234.41 | 17.7% | 35.9% |
-| 0.35 | `both` | 17463.7 | 18241.5 | +4.8% ([-0.5, 9.6]%) | 24.61 | 26.8% | 44.4% |
-| 0.60 | `none` | 16485.9 | 21441.0 | +0.0% (0.0%) | 156.22 | 89.4% | 91.4% |
-| 0.60 | `keepout_only` | 17641.5 | 21932.6 | +2.3% ([-6.3, 11.4]%) | 22.98 | 95.0% | 90.4% |
-| 0.60 | `decoupling_only` | 17420.8 | 24542.0 | +14.5% ([11.8, 17.3]%) | 164.75 | 38.4% | 73.7% |
-| 0.60 | `both` | 18279.0 | 25588.2 | +19.3% ([9.9, 29.4]%) | 49.67 | 41.4% | 74.8% |
+| 0.35 | `none` | 16519.4 | 17403.2 | +0.0% (0.0%) | 232.19 | 92.9% / 6.774 | 93.4% / 7.165 |
+| 0.35 | `keepout_only` | 17640.8 | 17807.7 | +2.3% ([-1.5, 6.4]%) | 7.92 | 97.0% / 7.564 | 96.0% / 7.609 |
+| 0.35 | `decoupling_only` | 16998.9 | 18197.3 | +4.6% ([1.6, 7.2]%) | 234.41 | 17.7% / 0.113 | 35.9% / 1.293 |
+| 0.35 | `both` | 17463.7 | 18241.5 | +4.8% ([-0.5, 9.6]%) | 24.61 | 26.8% / 0.300 | 44.4% / 1.102 |
+| 0.60 | `none` | 16485.9 | 21441.0 | +0.0% (0.0%) | 156.22 | 89.4% / 7.047 | 91.4% / 8.251 |
+| 0.60 | `keepout_only` | 17641.5 | 21932.6 | +2.3% ([-6.3, 11.4]%) | 22.98 | 95.0% / 7.812 | 90.4% / 9.082 |
+| 0.60 | `decoupling_only` | 17420.8 | 24542.0 | +14.5% ([11.8, 17.3]%) | 164.75 | 38.4% / 0.514 | 73.7% / 4.079 |
+| 0.60 | `both` | 18279.0 | 25588.2 | +19.3% ([9.9, 29.4]%) | 49.67 | 41.4% / 0.613 | 74.8% / 4.529 |
 
 ### S5: Shuffled connectivity control
 
@@ -189,7 +189,9 @@ $$\text{WA}_x(e; \gamma) = (x_{e,\max} - x_{e,\min}) + \frac{\sum_{p \in e} (x_p
 
 Here $x_{e,\max}$ and $x_{e,\min}$ are detached net extrema so float32 exponentials stay bounded under large coordinate shifts. Adam updates movable coordinates under cosine step-size decay while $\gamma$ anneals geometrically from $0.1 \min(W, H)$ to $0.005 \min(W, H)$ and penalty weight $\lambda$ grows geometrically whenever the inflated overlap ratio exceeds $10^{-3}$. After termination, components are legalised largest-area-first onto the nearest collision-free spiral grid point using a C++17 spatial hash.
 
-The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock budget is checked every 1000 moves, and the best legal state is returned.
+For the gradient placer, overlap and keep-out intersection products are divided by half the sum of the two minimum footprint dimensions. The boundary penalty has weight 2 inside the ramped $\lambda$ term. Decoupling uses $\sum (e + 0.5e^2)$ over excess distances $e$ with weight clipped to $[2.5, 25]$ from $\lambda$.
+
+The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock budget is checked every 1000 moves, and the best geometrically legal state is returned. The tuned SA decoupling term is $4\sum e$, so it has a different scale from the gradient penalty.
 
 ## Limits
 

@@ -99,26 +99,26 @@ def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
     x = np.array([2.0, 10.0, 13.5])
     y = np.array([5.0, 5.0, 6.0])
     rep = check_legality(board, x, y)
-    assert rep["legal"] is True
+    assert rep["geometrically_legal"] is True
     assert rep["decoupling_violations"] == 0
 
     # Move cap away to violate decoupling without breaking hard placement legality.
     rep_dec = check_legality(
         board, np.array([2.0, 10.0, 17.5]), np.array([5.0, 5.0, 9.0])
     )
-    assert rep_dec["legal"] is True
+    assert rep_dec["geometrically_legal"] is True
     assert rep_dec["decoupling_violations"] == 1
 
     # Move fixed component -> illegal.
     rep_fix = check_legality(board, np.array([2.1, 10.0, 13.5]), y)
-    assert rep_fix["legal"] is False
+    assert rep_fix["geometrically_legal"] is False
     assert rep_fix["fixed_moved"] == pytest.approx(0.1, abs=1e-12)
 
     # Overlap keep-out -> illegal.
     rep_ko = check_legality(
         board, np.array([2.0, 10.0, 16.0]), np.array([5.0, 5.0, 2.0])
     )
-    assert rep_ko["legal"] is False
+    assert rep_ko["geometrically_legal"] is False
     assert rep_ko["keepout_overlap_area"] == pytest.approx(1.0, abs=1e-12)
 
     out = tmp_path / "board.json"
@@ -127,4 +127,4 @@ def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
     assert compute_hpwl(loaded, x, y) == pytest.approx(
         compute_hpwl(board, x, y), abs=1e-12
     )
-    assert check_legality(loaded, x, y)["legal"] is True
+    assert check_legality(loaded, x, y)["geometrically_legal"] is True

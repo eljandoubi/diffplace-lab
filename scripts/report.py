@@ -92,8 +92,8 @@ def format_s2_table(s2: dict) -> str:
 def format_s3_table(s3: dict) -> str:
     """Render Markdown table for Study S3 ablations at N=400."""
     hdr = (
-        "| Util | Variant | Legal HPWL (mm) | vs default (95% CI) "
-        "| Pre-legal overlap | Dec viol |"
+        "| Util | Variant | Geometrically legal HPWL (mm) | vs default (95% CI) "
+        "| Before legalisation overlap | Dec viol |"
     )
     lines = [hdr, "|---:|---|---:|---:|---:|---:|"]
     for cell in s3["cells"]:
@@ -114,8 +114,10 @@ def format_s3_table(s3: dict) -> str:
 def format_s4_table(s4: dict) -> str:
     """Render Markdown table for Study S4 keep-out and decoupling constraint cost."""
     hdr = (
-        "| Util | Penalties | Pre HPWL | Legal HPWL | vs none (95% CI) "
-        "| Pre keep-out area (mm^2) | Pre dec viol rate | Legal dec viol rate |"
+        "| Util | Penalties | Pre HPWL | Geometrically legal HPWL "
+        "| vs none (95% CI) | Pre keep-out area (mm^2) "
+        "| Pre legalisation dec viol / mean excess (mm) "
+        "| Post legalisation dec viol / mean excess (mm) |"
     )
     lines = [hdr, "|---:|---|---:|---:|---:|---:|---:|---:|"]
     for cell in s4["cells"]:
@@ -131,8 +133,10 @@ def format_s4_table(s4: dict) -> str:
                 f"| {m['mean_pre_hpwl']:.1f} | {m['mean_post_hpwl']:.1f} "
                 f"| {m['post_hpwl_vs_none_pct']:+.1f}% ({ci_s}) "
                 f"| {m['pre_keepout_overlap_area']:.2f} "
-                f"| {100.0 * m['pre_decoupling_viol_rate']:.1f}% "
-                f"| {100.0 * m['post_decoupling_viol_rate']:.1f}% |"
+                f"| {100.0 * m['pre_decoupling_viol_rate']:.1f}% / "
+                f"{m['mean_pre_decoupling_excess']:.3f} "
+                f"| {100.0 * m['post_decoupling_viol_rate']:.1f}% / "
+                f"{m['mean_post_decoupling_excess']:.3f} |"
             )
     return "\n".join(lines)
 

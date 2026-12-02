@@ -34,8 +34,8 @@ def test_cpp_and_python_legaliser_parity(n: int, util: float, seed: int) -> None
 
         rep_c = check_legality(board, cx, cy)
         rep_p = check_legality(board, px, py)
-        assert rep_c["legal"] is True
-        assert rep_p["legal"] is True
+        assert rep_c["geometrically_legal"] is True
+        assert rep_p["geometrically_legal"] is True
 
         hpwl_c = compute_hpwl(board, cx, cy)
         hpwl_p = compute_hpwl(board, px, py)
@@ -52,7 +52,7 @@ def test_cpp_legaliser_large_board_high_utilisation() -> None:
     cx, cy, ok = legalise_cpp(board, tx, ty)
     assert ok is True
     rep = check_legality(board, cx, cy)
-    assert rep["legal"] is True
+    assert rep["geometrically_legal"] is True
     assert rep["component_overlap_area"] == 0.0
     assert rep["keepout_overlap_area"] == 0.0
     assert rep["boundary_violation"] == 0.0
@@ -67,8 +67,8 @@ def test_dense_small_boards_macro_fallback_parity_and_legality() -> None:
         px, py, p_ok = legalise_python(board, tx, ty)
         cx, cy, c_ok = legalise_cpp(board, tx, ty)
         assert p_ok is True and c_ok is True
-        assert check_legality(board, cx, cy)["legal"] is True
-        assert check_legality(board, px, py)["legal"] is True
+        assert check_legality(board, cx, cy)["geometrically_legal"] is True
+        assert check_legality(board, px, py)["geometrically_legal"] is True
         assert compute_hpwl(board, cx, cy) == pytest.approx(
             compute_hpwl(board, px, py), rel=1e-6
         )

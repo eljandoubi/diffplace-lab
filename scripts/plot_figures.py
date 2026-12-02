@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 
 
 def plot_s1(s1_data: dict, out_path: Path) -> None:
-    """Plot legal HPWL ratio to best method across component count N."""
+    """Plot geometric HPWL ratio to best method across component count N."""
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6), sharey=True)
     styles = [
         ("random", "Random + legalise", "#888888", ":", "v"),
@@ -47,7 +47,7 @@ def plot_s1(s1_data: dict, out_path: Path) -> None:
         ax.set_xlabel("Component count N")
         ax.set_title(f"Utilisation {util:.2f}")
         ax.grid(True, alpha=0.3)
-    axes[0].set_ylabel("Legal HPWL / best HPWL on instance")
+    axes[0].set_ylabel("Geometrically legal HPWL / best HPWL")
     axes[1].legend(fontsize=7.5, loc="upper left")
     fig.tight_layout()
     fig.savefig(out_path, dpi=140)
