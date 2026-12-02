@@ -24,7 +24,21 @@ struct GridHash {
         cell = std::max(2.0, 0.05 * std::min(bw, bh));
         nx = std::max(1, static_cast<int>(std::ceil(bw / cell)));
         ny = std::max(1, static_cast<int>(std::ceil(bh / cell)));
-        buckets.assign(static_cast<size_t>(nx * ny), std::vector<int>());
+        buckets.assign(
+            static_cast<size_t>(nx) * static_cast<size_t>(ny),
+            std::vector<int>()
+        );
+    }
+
+    int cell_index(double coordinate, int count) const {
+        double raw = std::floor(coordinate / cell);
+        if (raw <= 0.0) {
+            return 0;
+        }
+        if (raw >= static_cast<double>(count - 1)) {
+            return count - 1;
+        }
+        return static_cast<int>(raw);
     }
 
     void cell_bounds(
@@ -33,10 +47,10 @@ struct GridHash {
     ) const {
         double hx = 0.5 * wi + 0.5 * clearance + eps;
         double hy = 0.5 * hi + 0.5 * clearance + eps;
-        gx0 = std::max(0, std::min(nx - 1, static_cast<int>(std::floor((cx - hx) / cell))));
-        gx1 = std::max(0, std::min(nx - 1, static_cast<int>(std::floor((cx + hx) / cell))));
-        gy0 = std::max(0, std::min(ny - 1, static_cast<int>(std::floor((cy - hy) / cell))));
-        gy1 = std::max(0, std::min(ny - 1, static_cast<int>(std::floor((cy + hy) / cell))));
+        gx0 = cell_index(cx - hx, nx);
+        gx1 = cell_index(cx + hx, nx);
+        gy0 = cell_index(cy - hy, ny);
+        gy1 = cell_index(cy + hy, ny);
     }
 
     void insert(int cid, double cx, double cy, double wi, double hi) {
@@ -113,6 +127,81 @@ struct GridHash {
         return true;
     }
 };
+
+constexpr int kLegalisationFailed = 0;
+constexpr int kLegalisationOk = 1;
+constexpr int kFixedOverlap = 2;
+constexpr int kFixedKeepoutOverlap = 3;
+constexpr int kFixedOutsideBoard = 4;
+constexpr int kInvalidInput = 5;
+
+bool grid_dimensions_valid(double bw, double bh) {
+    if (!std::isfinite(bw) || !std::isfinite(bh) || bw <= 0.0 || bh <= 0.0) {
+        return false;
+    }
+    double cell = std::max(2.0, 0.05 * std::min(bw, bh));
+    double raw_nx = std::ceil(bw / cell);
+    double raw_ny = std::ceil(bh / cell);
+    double max_int = static_cast<double>(std::numeric_limits<int>::max());
+    if (raw_nx < 1.0 || raw_ny < 1.0 || raw_nx > max_int || raw_ny > max_int) {
+        return false;
+    }
+    return static_cast<size_t>(raw_nx) <=
+           std::numeric_limits<size_t>::max() / static_cast<size_t>(raw_ny);
+}
+
+int validate_fixed_geometry(
+    int n, double bw, double bh, double clearance, double margin,
+    const double* w, const double* h, const uint8_t* fixed,
+    const double* x0, const double* y0,
+    int n_ko, const double* ko_xywh
+) {
+    if (n < 0 || !grid_dimensions_valid(bw, bh) ||
+        !std::isfinite(clearance) || clearance < 0.0 ||
+        !std::isfinite(margin) || margin < 0.0 || n_ko < 0) {
+        return kInvalidInput;
+    }
+    const double eps = 1e-6;
+    for (int i = 0; i < n; ++i) {
+        if (!std::isfinite(w[i]) || !std::isfinite(h[i]) || w[i] <= 0.0 || h[i] <= 0.0) {
+            return kInvalidInput;
+        }
+        if (!fixed[i]) {
+            continue;
+        }
+        if (!std::isfinite(x0[i]) || !std::isfinite(y0[i])) {
+            return kInvalidInput;
+        }
+        if (x0[i] < margin + 0.5 * w[i] - 1e-12 ||
+            x0[i] > bw - margin - 0.5 * w[i] + 1e-12 ||
+            y0[i] < margin + 0.5 * h[i] - 1e-12 ||
+            y0[i] > bh - margin - 0.5 * h[i] + 1e-12) {
+            return kFixedOutsideBoard;
+        }
+        for (int k = 0; k < n_ko; ++k) {
+            double kx = ko_xywh[4 * k + 0];
+            double ky = ko_xywh[4 * k + 1];
+            double kw = ko_xywh[4 * k + 2];
+            double kh = ko_xywh[4 * k + 3];
+            if (std::abs(x0[i] - kx) < 0.5 * (w[i] + kw) + eps &&
+                std::abs(y0[i] - ky) < 0.5 * (h[i] + kh) + eps) {
+                return kFixedKeepoutOverlap;
+            }
+        }
+        for (int j = 0; j < i; ++j) {
+            if (!fixed[j]) {
+                continue;
+            }
+            if (std::abs(x0[i] - x0[j]) <
+                    0.5 * (w[i] + w[j]) + clearance + eps &&
+                std::abs(y0[i] - y0[j]) <
+                    0.5 * (h[i] + h[j]) + clearance + eps) {
+                return kFixedOverlap;
+            }
+        }
+    }
+    return kLegalisationOk;
+}
 
 bool legalise_single_pass(
     int n, double bw, double bh, double clearance, double margin,
@@ -248,7 +337,7 @@ bool legalise_single_pass(
     return all_ok;
 }
 
-bool legalise_impl(
+int legalise_impl(
     int n, double bw, double bh, double clearance, double margin,
     const double* w, const double* h, const uint8_t* fixed,
     const double* x0, const double* y0,
@@ -256,10 +345,20 @@ bool legalise_impl(
     int n_ko, const double* ko_xywh,
     double* out_x, double* out_y
 ) {
+    int status = validate_fixed_geometry(
+        n, bw, bh, clearance, margin, w, h, fixed, x0, y0, n_ko, ko_xywh
+    );
+    if (status != kLegalisationOk) {
+        for (int i = 0; i < n; ++i) {
+            out_x[i] = 0.0;
+            out_y[i] = 0.0;
+        }
+        return status;
+    }
     if (legalise_single_pass(
             n, bw, bh, clearance, margin, w, h, fixed, x0, y0, tx, ty, n_ko, ko_xywh, out_x, out_y
         )) {
-        return true;
+        return kLegalisationOk;
     }
 
     static const double kAnchors[12][2] = {
@@ -279,7 +378,7 @@ bool legalise_impl(
         return aa != ab ? aa > ab : a < b;
     });
     if (ordered.empty()) {
-        return false;
+        return kLegalisationFailed;
     }
 
     std::vector<double> alt_x(static_cast<size_t>(n));
@@ -311,10 +410,10 @@ bool legalise_impl(
                 out_x[i] = cand_x[static_cast<size_t>(i)];
                 out_y[i] = cand_y[static_cast<size_t>(i)];
             }
-            return true;
+            return kLegalisationOk;
         }
     }
-    return false;
+    return kLegalisationFailed;
 }
 
 double compute_net_span(
@@ -410,13 +509,24 @@ bool anneal_impl(
 
     std::vector<double> cur_x(static_cast<size_t>(n), 0.0);
     std::vector<double> cur_y(static_cast<size_t>(n), 0.0);
-    bool legal_ok = legalise_impl(
+    int legal_status = legalise_impl(
         n, bw, bh, clearance, margin,
         w, h, fixed, x0, y0,
         rand_tx.data(), rand_ty.data(),
         n_ko, ko_xywh,
         cur_x.data(), cur_y.data()
     );
+    bool legal_ok = legal_status == kLegalisationOk;
+    if (legal_status != kLegalisationOk) {
+        for (int i = 0; i < 6; ++i) {
+            stats_out[i] = 0.0;
+        }
+        for (int i = 0; i < n; ++i) {
+            out_x[i] = 0.0;
+            out_y[i] = 0.0;
+        }
+        return false;
+    }
 
     const double eps = 1e-6;
     GridHash grid(bw, bh, clearance, margin, eps);
@@ -544,8 +654,8 @@ bool anneal_impl(
     double temp = t0;
     double t_min = std::max(1e-6, t0 * r_cool);
 
-    std::vector<int> seen_net(static_cast<size_t>(n_nets), 0);
-    std::vector<int> seen_dec(static_cast<size_t>(n_dec), 0);
+    std::vector<uint64_t> seen_net(static_cast<size_t>(n_nets), 0);
+    std::vector<uint64_t> seen_dec(static_cast<size_t>(n_dec), 0);
     std::vector<int> touched_nets;
     std::vector<double> new_spans;
     std::vector<int> touched_decs;
@@ -554,7 +664,7 @@ bool anneal_impl(
     new_spans.reserve(64);
     touched_decs.reserve(16);
     new_decs.reserve(16);
-    int stamp = 1;
+    uint64_t stamp = 1;
 
     int64_t total_moves = 0;
     int64_t accepted_moves = 0;
@@ -697,6 +807,11 @@ bool anneal_impl(
             cur_y[static_cast<size_t>(ib)] = ny_b;
 
             ++stamp;
+            if (stamp == 0) {
+                std::fill(seen_net.begin(), seen_net.end(), 0);
+                std::fill(seen_dec.begin(), seen_dec.end(), 0);
+                stamp = 1;
+            }
             touched_nets.clear();
             new_spans.clear();
             double d_hpwl = 0.0;
@@ -804,7 +919,7 @@ int diffplace_legalise(
         n, bw, bh, clearance, margin,
         w, h, fixed, x0, y0, tx, ty,
         n_ko, ko_xywh, out_x, out_y
-    ) ? 1 : 0;
+    );
 }
 
 int diffplace_anneal(

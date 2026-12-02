@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from diffplace._cpp import _keepout_flat, get_cpp_lib
-from diffplace.board import Board
+from diffplace.board import Board, check_legality
 
 
 @dataclass
@@ -137,10 +137,12 @@ def run_simulated_annealing(
         out_y.ctypes.data_as(dbl_p),
         stats.ctypes.data_as(dbl_p),
     )
+    final_legality = check_legality(board, out_x, out_y)
     return {
         "x": out_x,
         "y": out_y,
-        "legal_ok": bool(ok == 1),
+        "legal_ok": bool(ok == 1 and final_legality["legal"]),
+        "post_legality": final_legality,
         "initial_hpwl": float(stats[0]),
         "best_hpwl": float(stats[1]),
         "final_hpwl": float(stats[2]),

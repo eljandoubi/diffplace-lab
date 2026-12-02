@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from diffplace.board import check_legality, compute_hpwl
+from diffplace.board import Board, Component, check_legality, compute_hpwl
 from diffplace.generator import make_board
 from diffplace.sa import SAParams, run_simulated_annealing
 
@@ -26,6 +26,7 @@ def test_sa_legality_improvement_and_best_tracking(n: int, util: float) -> None:
     assert res["accepted_moves"] > 0
 
     rep = check_legality(board, res["x"], res["y"])
+    assert res["post_legality"] == rep
     assert rep["legal"] is True
     assert rep["component_overlap_area"] == 0.0
     assert rep["keepout_overlap_area"] == 0.0
@@ -63,3 +64,21 @@ def test_sa_fixed_moves_determinism_and_wallclock_budget() -> None:
         use_decoupling=False,
     )
     assert r_shift["best_hpwl"] < 0.85 * r_shift["initial_hpwl"]
+
+
+def test_sa_rejects_invalid_fixed_geometry_before_moves() -> None:
+    board = Board(
+        12.0,
+        12.0,
+        [
+            Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+            Component(1, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+        ],
+        [],
+    )
+    result = run_simulated_annealing(board, seed=7, budget_sec=0.0, max_moves=100)
+
+    assert result["legal_ok"] is False
+    assert result["total_moves"] == 0
+    np.testing.assert_array_equal(result["x"], np.zeros(2))
+    np.testing.assert_array_equal(result["y"], np.zeros(2))

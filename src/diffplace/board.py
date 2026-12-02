@@ -114,6 +114,42 @@ class Board:
         return w, h, fixed, x0, y0
 
 
+def fixed_geometry_reason(board: Board) -> str | None:
+    """Return a reason code when fixed components violate hard geometry."""
+    w, h, fixed, x0, y0 = board.component_arrays()
+    fixed_ids = np.flatnonzero(fixed).tolist()
+    margin = float(board.edge_margin)
+    eps = 1e-6
+
+    for cid in fixed_ids:
+        if not np.isfinite(x0[cid]) or not np.isfinite(y0[cid]):
+            return "fixed_nonfinite"
+        if (
+            x0[cid] < margin + 0.5 * w[cid] - 1e-12
+            or x0[cid] > board.width - margin - 0.5 * w[cid] + 1e-12
+            or y0[cid] < margin + 0.5 * h[cid] - 1e-12
+            or y0[cid] > board.height - margin - 0.5 * h[cid] + 1e-12
+        ):
+            return "fixed_outside_board"
+        for keepout in board.keepouts:
+            if (
+                abs(x0[cid] - keepout.x) < 0.5 * (w[cid] + keepout.width) + eps
+                and abs(y0[cid] - keepout.y) < 0.5 * (h[cid] + keepout.height) + eps
+            ):
+                return "fixed_keepout_overlap"
+
+    for offset, first in enumerate(fixed_ids):
+        for second in fixed_ids[offset + 1 :]:
+            if (
+                abs(x0[first] - x0[second])
+                < 0.5 * (w[first] + w[second]) + board.clearance + eps
+                and abs(y0[first] - y0[second])
+                < 0.5 * (h[first] + h[second]) + board.clearance + eps
+            ):
+                return "fixed_overlap"
+    return None
+
+
 def compute_hpwl(board: Board, x: np.ndarray, y: np.ndarray) -> float:
     """Compute exact half-perimeter wirelength over active nets (degree <= 50)."""
     packed = board.packed_nets()

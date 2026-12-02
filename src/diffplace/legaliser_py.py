@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from diffplace.board import Board
+from diffplace.board import Board, fixed_geometry_reason
 
 _ANCHORS: tuple[tuple[float, float], ...] = (
     (0.25, 0.25),
@@ -187,15 +187,33 @@ def _legalise_single_pass(
     return out_x, out_y, all_ok
 
 
-def legalise_python(
+def legalise_python_detailed(
     board: Board, x_in: np.ndarray, y_in: np.ndarray
-) -> tuple[np.ndarray, np.ndarray, bool]:
-    """Place components largest-first with quadrant fallback on tight boards."""
-    tx = np.asarray(x_in, dtype=np.float64)
-    ty = np.asarray(y_in, dtype=np.float64)
+) -> tuple[np.ndarray, np.ndarray, bool, str]:
+    """Legalise a board and return a reason code on failure."""
+    n = len(board.components)
+    tx = np.asarray(x_in)
+    ty = np.asarray(y_in)
+    if tx.ndim != 1 or ty.ndim != 1 or len(tx) != n or len(ty) != n:
+        raise ValueError("x_in and y_in must be one-dimensional component arrays.")
+    if not np.issubdtype(tx.dtype, np.number) or not np.issubdtype(ty.dtype, np.number):
+        raise ValueError("x_in and y_in must contain numeric values.")
+    if np.iscomplexobj(tx) or np.iscomplexobj(ty):
+        raise ValueError("x_in and y_in must contain real values.")
+    tx = np.asarray(tx, dtype=np.float64)
+    ty = np.asarray(ty, dtype=np.float64)
+    if not np.all(np.isfinite(tx)) or not np.all(np.isfinite(ty)):
+        raise ValueError("x_in and y_in must contain only finite values.")
+
+    reason = fixed_geometry_reason(board)
+    if reason is not None:
+        empty_x = np.zeros(n, dtype=np.float64)
+        empty_y = np.zeros(n, dtype=np.float64)
+        return empty_x, empty_y, False, reason
+
     out_x, out_y, ok = _legalise_single_pass(board, tx, ty)
     if ok:
-        return out_x, out_y, True
+        return out_x, out_y, True, "ok"
 
     w, h, fixed, _, _ = board.component_arrays()
     margin = float(board.edge_margin)
@@ -206,7 +224,7 @@ def legalise_python(
         key=lambda idx: (-w[idx] * h[idx], idx),
     )
     if not ordered:
-        return out_x, out_y, ok
+        return out_x, out_y, False, "placement_failed"
 
     for attempt in range(16):
         alt_x = tx.copy()
@@ -223,6 +241,14 @@ def legalise_python(
             alt_y[cid] = ymin + uy * (ymax - ymin)
         cand_x, cand_y, cand_ok = _legalise_single_pass(board, alt_x, alt_y)
         if cand_ok:
-            return cand_x, cand_y, True
+            return cand_x, cand_y, True, "ok"
 
-    return out_x, out_y, False
+    return out_x, out_y, False, "placement_failed"
+
+
+def legalise_python(
+    board: Board, x_in: np.ndarray, y_in: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Place components largest-first with quadrant fallback on tight boards."""
+    out_x, out_y, ok, _ = legalise_python_detailed(board, x_in, y_in)
+    return out_x, out_y, ok

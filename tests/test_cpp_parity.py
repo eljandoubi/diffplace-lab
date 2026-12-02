@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from diffplace._cpp import get_cpp_lib, legalise_cpp
-from diffplace.board import check_legality, compute_hpwl
+from diffplace._cpp import get_cpp_lib, legalise_cpp, legalise_cpp_detailed
+from diffplace.board import Board, Component, KeepOut, check_legality, compute_hpwl
 from diffplace.generator import make_board
 from diffplace.legaliser_py import legalise_python
 
@@ -72,3 +72,67 @@ def test_dense_small_boards_macro_fallback_parity_and_legality() -> None:
         assert compute_hpwl(board, cx, cy) == pytest.approx(
             compute_hpwl(board, px, py), rel=1e-6
         )
+
+
+@pytest.mark.parametrize(
+    ("components", "keepouts", "reason"),
+    [
+        (
+            [
+                Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+                Component(1, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+            ],
+            [],
+            "fixed_overlap",
+        ),
+        (
+            [Component(0, "fixed", 2.0, 2.0, [], True, 1.0, 4.0)],
+            [],
+            "fixed_outside_board",
+        ),
+        (
+            [Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0)],
+            [KeepOut(4.0, 4.0, 1.0, 1.0)],
+            "fixed_keepout_overlap",
+        ),
+    ],
+)
+def test_cpp_invalid_fixed_geometry_fails_without_placing(
+    components: list[Component], keepouts: list[KeepOut], reason: str
+) -> None:
+    board = Board(12.0, 12.0, components, [], keepouts)
+    target = np.full(len(components), 6.0)
+    out_x, out_y, ok, actual_reason = legalise_cpp_detailed(board, target, target)
+
+    assert ok is False
+    assert actual_reason == reason
+    np.testing.assert_array_equal(out_x, np.zeros(len(components)))
+    np.testing.assert_array_equal(out_y, np.zeros(len(components)))
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [
+        (np.zeros(1), np.zeros(2)),
+        (np.array(["4"]), np.array([4.0])),
+        (np.array([np.nan]), np.array([4.0])),
+    ],
+)
+def test_cpp_rejects_invalid_target_arrays(
+    targets: tuple[np.ndarray, np.ndarray],
+) -> None:
+    board = Board(12.0, 12.0, [Component(0, "mov", 2.0, 2.0, [])], [])
+    with pytest.raises(ValueError):
+        legalise_cpp_detailed(board, *targets)
+
+
+def test_cpp_rejects_grid_indices_outside_integer_range() -> None:
+    board = Board(1e20, 12.0, [Component(0, "mov", 2.0, 2.0, [])], [])
+    out_x, out_y, ok, reason = legalise_cpp_detailed(
+        board, np.array([4.0]), np.array([4.0])
+    )
+
+    assert ok is False
+    assert reason == "invalid_input"
+    np.testing.assert_array_equal(out_x, np.zeros(1))
+    np.testing.assert_array_equal(out_y, np.zeros(1))

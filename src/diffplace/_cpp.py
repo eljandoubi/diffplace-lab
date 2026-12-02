@@ -13,6 +13,14 @@ from diffplace.board import Board
 
 _LIB_CACHE: ctypes.CDLL | None = None
 _LIB_MTIME: float = -1.0
+_NATIVE_REASON = {
+    0: "placement_failed",
+    1: "ok",
+    2: "fixed_overlap",
+    3: "fixed_keepout_overlap",
+    4: "fixed_outside_board",
+    5: "invalid_input",
+}
 
 
 def _repo_root() -> Path:
@@ -129,30 +137,48 @@ def _keepout_flat(board: Board) -> np.ndarray:
     )
 
 
-def legalise_cpp(
+def _float64_array(values: np.ndarray, name: str, expected: int) -> np.ndarray:
+    """Validate and pack a real finite one-dimensional array for ctypes."""
+    arr = np.asarray(values)
+    if arr.ndim != 1 or len(arr) != expected:
+        raise ValueError(f"{name} must contain one value per component.")
+    if not np.issubdtype(arr.dtype, np.number) or np.iscomplexobj(arr):
+        raise ValueError(f"{name} must contain real numeric values.")
+    result = np.ascontiguousarray(arr, dtype=np.float64)
+    if not np.all(np.isfinite(result)):
+        raise ValueError(f"{name} must contain only finite values.")
+    return result
+
+
+def legalise_cpp_detailed(
     board: Board, x_in: np.ndarray, y_in: np.ndarray
-) -> tuple[np.ndarray, np.ndarray, bool]:
-    """Legalise component positions using the C++17 grid-hash spiral search."""
+) -> tuple[np.ndarray, np.ndarray, bool, str]:
+    """Legalise with C++ and return the native success or failure reason."""
     n = len(board.components)
     out_x = np.zeros(n, dtype=np.float64)
     out_y = np.zeros(n, dtype=np.float64)
     if n == 0:
-        return out_x, out_y, True
+        return out_x, out_y, True, "ok"
+
+    w, h, fixed_bool, x0, y0 = board.component_arrays()
+    w_c = _float64_array(w, "component widths", n)
+    h_c = _float64_array(h, "component heights", n)
+    x0_c = _float64_array(x0, "fixed x coordinates", n)
+    y0_c = _float64_array(y0, "fixed y coordinates", n)
+    tx_c = _float64_array(x_in, "x_in", n)
+    ty_c = _float64_array(y_in, "y_in", n)
+    f_c = np.ascontiguousarray(fixed_bool, dtype=np.uint8)
+    ko_c = _keepout_flat(board)
+    if not np.all(np.isfinite(ko_c)):
+        raise ValueError("keep-out geometry must contain only finite values.")
+    scalars = (board.width, board.height, board.clearance, board.edge_margin)
+    if not all(np.isfinite(value) for value in scalars):
+        raise ValueError("board geometry must contain only finite values.")
 
     lib = get_cpp_lib()
-    w, h, fixed_bool, x0, y0 = board.component_arrays()
-    w_c = np.ascontiguousarray(w, dtype=np.float64)
-    h_c = np.ascontiguousarray(h, dtype=np.float64)
-    f_c = np.ascontiguousarray(fixed_bool, dtype=np.uint8)
-    x0_c = np.ascontiguousarray(x0, dtype=np.float64)
-    y0_c = np.ascontiguousarray(y0, dtype=np.float64)
-    tx_c = np.ascontiguousarray(x_in, dtype=np.float64)
-    ty_c = np.ascontiguousarray(y_in, dtype=np.float64)
-    ko_c = _keepout_flat(board)
-
     dbl_p = ctypes.POINTER(ctypes.c_double)
     u8_p = ctypes.POINTER(ctypes.c_uint8)
-    ok = lib.diffplace_legalise(
+    status = lib.diffplace_legalise(
         n,
         float(board.width),
         float(board.height),
@@ -170,4 +196,13 @@ def legalise_cpp(
         out_x.ctypes.data_as(dbl_p),
         out_y.ctypes.data_as(dbl_p),
     )
-    return out_x, out_y, bool(ok == 1)
+    reason = _NATIVE_REASON.get(int(status), "unknown_native_status")
+    return out_x, out_y, status == 1, reason
+
+
+def legalise_cpp(
+    board: Board, x_in: np.ndarray, y_in: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Legalise component positions using the C++17 grid-hash spiral search."""
+    out_x, out_y, ok, _ = legalise_cpp_detailed(board, x_in, y_in)
+    return out_x, out_y, ok
