@@ -99,6 +99,14 @@ def test_dense_small_boards_macro_fallback_parity_and_legality() -> None:
             "fixed_overlap",
         ),
         (
+            [
+                Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+                Component(1, "fixed", 2.0, 2.0, [], True, 6.1, 4.0),
+            ],
+            [],
+            "fixed_overlap",
+        ),
+        (
             [Component(0, "fixed", 2.0, 2.0, [], True, 1.0, 4.0)],
             [],
             "fixed_outside_board",
