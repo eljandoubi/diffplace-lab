@@ -33,5 +33,10 @@ CAUGHT    M31_stats_allow_degenerate_interval  (src/diffplace/stats.py)
 CAUGHT    M32_cpp_legaliser_drop_clearance  (cpp/diffplace_core.cpp)
 CAUGHT    M33_cpp_sa_accept_only_uphill_shifts  (cpp/diffplace_core.cpp)
 CAUGHT    M34_cpp_sa_skip_net_span_y_axis  (cpp/diffplace_core.cpp)
+CAUGHT    M35_sa_accept_nan_budget  (src/diffplace/sa.py)
+CAUGHT    M36_sa_skip_pin_index_check  (src/diffplace/sa.py)
+CAUGHT    M37_sa_skip_decoupling_distance_check  (src/diffplace/sa.py)
+CAUGHT    M38_s1_skip_legality_abort  (src/diffplace/studies.py)
+CAUGHT    M39_cpp_fixed_pair_drop_clearance  (cpp/diffplace_core.cpp)
 
-Summary: 34 caught, 0 survived, 0 errors out of 34 faults.
+Summary: 39 caught, 0 survived, 0 errors out of 39 faults.

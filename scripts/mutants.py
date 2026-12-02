@@ -261,6 +261,47 @@ FAULTS: list[tuple[str, str, str, str, str]] = [
         "return (xmax - xmin);",
         "tests/test_sa.py",
     ),
+    (
+        "M35_sa_accept_nan_budget",
+        "src/diffplace/sa.py",
+        "if not np.isfinite(budget_sec) or (budget_sec <= 0.0 and max_moves <= 0):",
+        "if budget_sec <= 0.0 and max_moves <= 0:",
+        "tests/test_sa_inputs.py",
+    ),
+    (
+        "M36_sa_skip_pin_index_check",
+        "src/diffplace/sa.py",
+        "if not 0 <= rule.ic_pin < len(board.components[rule.ic_id].pins):",
+        "if False:",
+        "tests/test_sa_inputs.py",
+    ),
+    (
+        "M37_sa_skip_decoupling_distance_check",
+        "src/diffplace/sa.py",
+        "if not np.isfinite(rule.d_max) or rule.d_max <= 0.0:",
+        "if False:",
+        "tests/test_sa_inputs.py",
+    ),
+    (
+        "M38_s1_skip_legality_abort",
+        "src/diffplace/studies.py",
+        'if not leg["geometrically_legal"]:',
+        "if False:",
+        "tests/test_schema.py::test_s1_stops_when_a_method_returns_an_illegal_placement",
+    ),
+    (
+        "M39_cpp_fixed_pair_drop_clearance",
+        "cpp/diffplace_core.cpp",
+        (
+            "if (std::abs(x0[i] - x0[j]) <\n"
+            "                    0.5 * (w[i] + w[j]) + clearance + eps &&"
+        ),
+        (
+            "if (std::abs(x0[i] - x0[j]) <\n"
+            "                    0.5 * (w[i] + w[j]) + eps &&"
+        ),
+        "tests/test_cpp_parity.py",
+    ),
 ]
 
 

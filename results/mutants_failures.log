@@ -22,15 +22,16 @@ tests/test_board.py:58: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.07s
+1 failed in 1.38s
 
 === CAUGHT M02_hpwl_ignore_pin_dy ===
 exit_code=1
 failing_node=FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
-.....................F
+.........................F
 =================================== FAILURES ===================================
 _________ test_committed_defaults_keep_reviewed_tiny_instance_outputs __________
 
+    @reference_platform_only
     def test_committed_defaults_keep_reviewed_tiny_instance_outputs() -> None:
         """Lock valid-input defaults so opt-in additions do not alter their outputs."""
         board = make_board(seed=11, n=24, utilisation=0.35)
@@ -44,11 +45,11 @@ E         comparison failed
 E         Obtained: 632.3458245076959
 E         Expected: 642.9918501856271 ± 1.0e-09
 
-tests/test_defaults.py:19: AssertionError
+tests/test_defaults.py:48: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 21 passed in 25.10s
+1 failed, 25 passed in 12.27s
 
 === CAUGHT M03_hpwl_sum_only_x_span ===
 exit_code=1
@@ -74,7 +75,7 @@ tests/test_board.py:58: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 3.36s
+1 failed in 0.96s
 
 === CAUGHT M04_net_degree_cap_off ===
 exit_code=1
@@ -114,7 +115,7 @@ tests/test_board.py:72: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_hpwl_hand_calculation_and_high_degree_filter
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 3.11s
+1 failed in 0.67s
 
 === CAUGHT M05_overlap_drop_clearance ===
 exit_code=1
@@ -143,7 +144,7 @@ tests/test_board.py:82: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_pairwise_overlap_hand_cases - assert 0.0 == ...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 4.16s
+1 failed, 1 passed in 0.85s
 
 === CAUGHT M06_overlap_double_count_diagonal ===
 exit_code=1
@@ -172,7 +173,7 @@ tests/test_board.py:82: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_pairwise_overlap_hand_cases - assert 9.90000...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 4.51s
+1 failed, 1 passed in 0.95s
 
 === CAUGHT M07_legality_ignore_fixed_motion ===
 exit_code=1
@@ -181,7 +182,7 @@ failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
 =================================== FAILURES ===================================
 _______________________ test_legality_and_json_roundtrip _______________________
 
-tmp_path = PosixPath('/tmp/pytest-of-user/pytest-175/test_legality_and_json_roundtr0')
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-749/test_legality_and_json_roundtr0')
 
     def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
         board = _hand_board()
@@ -207,7 +208,7 @@ tests/test_board.py:117: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert True is...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 2.52s
+1 failed, 2 passed in 1.37s
 
 === CAUGHT M08_legality_ignore_keepouts ===
 exit_code=1
@@ -216,7 +217,7 @@ failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
 =================================== FAILURES ===================================
 _______________________ test_legality_and_json_roundtrip _______________________
 
-tmp_path = PosixPath('/tmp/pytest-of-user/pytest-176/test_legality_and_json_roundtr0')
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-750/test_legality_and_json_roundtr0')
 
     def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
         board = _hand_board()
@@ -249,7 +250,7 @@ tests/test_board.py:124: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert True is...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 2.53s
+1 failed, 2 passed in 0.93s
 
 === CAUGHT M09_decoupling_ignore_ic_pin_offset ===
 exit_code=1
@@ -258,7 +259,7 @@ failing_node=FAILED tests/test_board.py::test_legality_and_json_roundtrip
 =================================== FAILURES ===================================
 _______________________ test_legality_and_json_roundtrip _______________________
 
-tmp_path = PosixPath('/tmp/pytest-of-user/pytest-177/test_legality_and_json_roundtr0')
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-751/test_legality_and_json_roundtr0')
 
     def test_legality_and_json_roundtrip(tmp_path: Path) -> None:
         board = _hand_board()
@@ -273,7 +274,7 @@ tests/test_board.py:106: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_board.py::test_legality_and_json_roundtrip - assert 1 == 0
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 2.44s
+1 failed, 2 passed in 1.31s
 
 === CAUGHT M10_generator_wrong_board_area_formula ===
 exit_code=1
@@ -302,33 +303,33 @@ tests/test_generator.py:18: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_generator.py::test_generator_invariants[20-0.35] - assert 2...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.22s
+1 failed in 0.80s
 
 === CAUGHT M11_generator_ignore_seed ===
 exit_code=1
-failing_node=FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
-.....................F
+failing_node=FAILED tests/test_defaults.py::test_defaults_keep_their_structure_on_every_platform
+........................F
 =================================== FAILURES ===================================
-_________ test_committed_defaults_keep_reviewed_tiny_instance_outputs __________
+_____________ test_defaults_keep_their_structure_on_every_platform _____________
 
-    def test_committed_defaults_keep_reviewed_tiny_instance_outputs() -> None:
-        """Lock valid-input defaults so opt-in additions do not alter their outputs."""
+    def test_defaults_keep_their_structure_on_every_platform() -> None:
+        """Float32 optimisation and libstdc++ random draws differ across platforms."""
         board = make_board(seed=11, n=24, utilisation=0.35)
     
         gradient = run_gradient_placer(board, seed=1011)
         assert gradient["iters_run"] == 260
->       assert gradient["hpwl"] == pytest.approx(642.9918501856271, abs=1e-9)
-E       assert 602.3537341150171 == 642.9918501856271 ± 1.0e-09
+>       assert gradient["hpwl"] == pytest.approx(642.99, rel=0.05)
+E       assert 602.3537341150171 == 642.99 ± 32.1495
 E         
 E         comparison failed
 E         Obtained: 602.3537341150171
-E         Expected: 642.9918501856271 ± 1.0e-09
+E         Expected: 642.99 ± 32.1495
 
-tests/test_defaults.py:19: AssertionError
+tests/test_defaults.py:26: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_defaults.py::test_committed_defaults_keep_reviewed_tiny_instance_outputs
+FAILED tests/test_defaults.py::test_defaults_keep_their_structure_on_every_platform
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 21 passed in 20.55s
+1 failed, 24 passed in 10.71s
 
 === CAUGHT M12_shuffle_noop ===
 exit_code=1
@@ -363,7 +364,7 @@ tests/test_generator.py:79: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_generator.py::test_shuffle_connectivity_preserves_degrees_and_pin_counts
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 5 passed in 2.82s
+1 failed, 5 passed in 1.30s
 
 === CAUGHT M13_wa_wrong_neg_exponent_sign ===
 exit_code=1
@@ -394,7 +395,7 @@ tests/test_wirelength.py:85: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_wirelength.py::test_smooth_wirelength_below_hpwl_and_converges_as_gamma_shrinks
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 2.00s
+1 failed, 1 passed in 0.99s
 
 === CAUGHT M14_wa_add_instead_of_subtract_min_branch ===
 exit_code=1
@@ -451,7 +452,7 @@ tests/test_wirelength.py:49: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 1.97s
+1 failed in 1.00s
 
 === CAUGHT M15_wa_drop_extrema_base_span ===
 exit_code=1
@@ -508,7 +509,7 @@ tests/test_wirelength.py:49: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.06s
+1 failed in 0.63s
 
 === CAUGHT M16_wa_omit_y_axis ===
 exit_code=1
@@ -541,7 +542,7 @@ tests/test_wirelength.py:27: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_wirelength.py::test_wirelength_gradient_matches_finite_differences_float64
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.00s
+1 failed in 0.69s
 
 === CAUGHT M17_wa_drop_mean_shift_precision ===
 exit_code=1
@@ -593,10 +594,10 @@ ___________________ test_stability_with_coordinates_near_1e4 ___________________
         assert xref.grad is not None and yref.grad is not None
 >       assert torch.allclose(xs32.grad.double(), xref.grad, rtol=1e-4, atol=1e-4)
 E       assert False
-E        +  where False = <built-in method allclose of type object at 0x10cf8df28>(tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64), tensor([-9.3317e-05,  1.6226e-02, -1.8519e-13, -4.0000e+00,  1.1567e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9901e+00,  2.0000e+00,\n         6.4328e+00, -1.0000e+00,  4.0000e+00, -8.5842e-13],\n       dtype=torch.float64), rtol=0.0001, atol=0.0001)
-E        +    where <built-in method allclose of type object at 0x10cf8df28> = torch.allclose
-E        +    and   tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64) = <built-in method double of Tensor object at 0x10f85f840>()
-E        +      where <built-in method double of Tensor object at 0x10f85f840> = tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...0e+00, -1.0000e+00, -2.9843e+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00]).double
+E        +  where False = <built-in method allclose of type object at 0x10b275f28>(tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64), tensor([-9.3317e-05,  1.6226e-02, -1.8519e-13, -4.0000e+00,  1.1567e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9901e+00,  2.0000e+00,\n         6.4328e+00, -1.0000e+00,  4.0000e+00, -8.5842e-13],\n       dtype=torch.float64), rtol=0.0001, atol=0.0001)
+E        +    where <built-in method allclose of type object at 0x10b275f28> = torch.allclose
+E        +    and   tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00],\n       dtype=torch.float64) = <built-in method double of Tensor object at 0x10dba62b0>()
+E        +      where <built-in method double of Tensor object at 0x10dba62b0> = tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...0e+00, -1.0000e+00, -2.9843e+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00]).double
 E        +        where tensor([-9.2006e-05,  1.6225e-02, -6.0288e-35, -4.0000e+00,  1.1554e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...0e+00, -1.0000e+00, -2.9843e+00, -6.9900e+00,  2.0000e+00,\n         6.4459e+00, -1.0000e+00,  4.0000e+00,  0.0000e+00]) = tensor([10018.1602, 10002.2861, 10013.7822, 10009.9785, 10013.8711, 10001.7539,\n        10001.9727, 10004.3545, 10019....10006.7422,\n        10001.3672, 10017.0068, 10018.0410, 10010.8340, 10013.0723, 10012.3115],\n       requires_grad=True).grad
 E        +    and   tensor([-9.3317e-05,  1.6226e-02, -1.8519e-13, -4.0000e+00,  1.1567e+01,\n        -1.0028e+01, -6.9983e+00, -3.0000e+00...+00, -6.9901e+00,  2.0000e+00,\n         6.4328e+00, -1.0000e+00,  4.0000e+00, -8.5842e-13],\n       dtype=torch.float64) = tensor([10018.1602, 10002.2861, 10013.7822, 10009.9785, 10013.8711, 10001.7539,\n        10001.9727, 10004.3545, 10019....0001.3672, 10017.0068, 10018.0410, 10010.8340, 10013.0723, 10012.3115],\n       dtype=torch.float64, requires_grad=True).grad
 
@@ -604,7 +605,7 @@ tests/test_wirelength.py:133: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_wirelength.py::test_stability_with_coordinates_near_1e4 - a...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 1.84s
+1 failed, 2 passed in 0.60s
 
 === CAUGHT M18_overlap_penalty_wrong_triu_diagonal ===
 exit_code=1
@@ -631,7 +632,7 @@ tests/test_objectives.py:25: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.02s
+1 failed in 1.22s
 
 === CAUGHT M19_overlap_area_wrong_triu_diagonal ===
 exit_code=1
@@ -657,7 +658,7 @@ tests/test_objectives.py:24: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_overlap_area_hand_cases_and_chunk_invariance
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.03s
+1 failed in 1.75s
 
 === CAUGHT M20_overlap_clamped_interior_zero_grad ===
 exit_code=1
@@ -680,14 +681,14 @@ ______ test_overlap_penalty_gradient_repels_even_when_passive_inside_bga _______
         # Descent (-grad) pushes comp 1 right (+x) and up (+y), away from comp 0.
 >       assert x.grad[1].item() < 0.0
 E       assert 0.0 < 0.0
-E        +  where 0.0 = <built-in method item of Tensor object at 0x10dc5b8e0>()
-E        +    where <built-in method item of Tensor object at 0x10dc5b8e0> = tensor(0., dtype=torch.float64).item
+E        +  where 0.0 = <built-in method item of Tensor object at 0x10f75a0d0>()
+E        +    where <built-in method item of Tensor object at 0x10f75a0d0> = tensor(0., dtype=torch.float64).item
 
 tests/test_objectives.py:72: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_overlap_penalty_gradient_repels_even_when_passive_inside_bga
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 2.27s
+1 failed, 1 passed in 1.16s
 
 === CAUGHT M21_boundary_flip_sign ===
 exit_code=1
@@ -717,7 +718,7 @@ tests/test_objectives.py:97: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 2.19s
+1 failed, 2 passed in 0.62s
 
 === CAUGHT M22_keepout_flip_penetration_sign ===
 exit_code=1
@@ -769,14 +770,14 @@ _____________ test_boundary_keepout_and_decoupling_gradient_signs ______________
         assert xk.grad is not None
 >       assert xk.grad[0].item() < 0.0
 E       assert 0.0 < 0.0
-E        +  where 0.0 = <built-in method item of Tensor object at 0x111117930>()
-E        +    where <built-in method item of Tensor object at 0x111117930> = tensor(0., dtype=torch.float64).item
+E        +  where 0.0 = <built-in method item of Tensor object at 0x111996d00>()
+E        +    where <built-in method item of Tensor object at 0x111996d00> = tensor(0., dtype=torch.float64).item
 
 tests/test_objectives.py:128: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 1.78s
+1 failed, 2 passed in 0.76s
 
 === CAUGHT M23_decoupling_flip_excess_sign ===
 exit_code=1
@@ -846,14 +847,14 @@ _____________ test_boundary_keepout_and_decoupling_gradient_signs ______________
 >       assert xd.grad[1].item() > 0.0  # -grad pulls cap left toward IC pin
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       assert 0.0 > 0.0
-E        +  where 0.0 = <built-in method item of Tensor object at 0x10d7b6c10>()
-E        +    where <built-in method item of Tensor object at 0x10d7b6c10> = tensor(0., dtype=torch.float64).item
+E        +  where 0.0 = <built-in method item of Tensor object at 0x10d57cb40>()
+E        +    where <built-in method item of Tensor object at 0x10d57cb40> = tensor(0., dtype=torch.float64).item
 
 tests/test_objectives.py:145: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_objectives.py::test_boundary_keepout_and_decoupling_gradient_signs
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 1.82s
+1 failed, 2 passed in 0.86s
 
 === CAUGHT M24_py_legaliser_drop_clearance ===
 exit_code=1
@@ -889,7 +890,7 @@ tests/test_legaliser_py.py:29: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_legaliser_py.py::test_python_legaliser_satisfies_all_hard_constraints[30-0.35-1]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 1.96s
+1 failed in 0.70s
 
 === CAUGHT M25_py_legaliser_skip_keepouts ===
 exit_code=1
@@ -925,11 +926,11 @@ n = 25, util = 0.35, seed = 4
 >           assert rep_p["geometrically_legal"] is True
 E           assert False is True
 
-tests/test_cpp_parity.py:38: AssertionError
+tests/test_cpp_parity.py:51: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 2.15s
+1 failed, 1 passed in 1.04s
 
 === CAUGHT M26_py_legaliser_smallest_first_order ===
 exit_code=1
@@ -973,11 +974,11 @@ E             comparison failed
 E             Obtained: 1634.8292912385725
 E             Expected: 1568.8884391381496 ± 0.00156889
 
-tests/test_cpp_parity.py:42: AssertionError
+tests/test_cpp_parity.py:55: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 3.27s
+1 failed, 1 passed in 0.67s
 
 === CAUGHT M27_quadratic_wrong_clique_weight ===
 exit_code=1
@@ -1020,7 +1021,7 @@ tests/test_baselines.py:37: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 1.72s
+1 failed in 0.64s
 
 === CAUGHT M28_quadratic_flip_pin_offset_rhs ===
 exit_code=1
@@ -1063,7 +1064,7 @@ tests/test_baselines.py:37: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_baselines.py::test_quadratic_solve_three_component_hand_case
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 1.57s
+1 failed in 0.59s
 
 === CAUGHT M29_placer_ascent_on_wirelength ===
 exit_code=1
@@ -1090,14 +1091,17 @@ util = 0.35
         assert grad_res["post_legality"]["keepout_overlap_area"] == 0.0
         assert grad_res["post_legality"]["boundary_violation"] == 0.0
         assert grad_res["post_legality"]["fixed_moved"] == 0.0
+        assert grad_res["final_overlap_ratio"] == pytest.approx(
+            grad_res["pre_legality"]["overlap_ratio"], rel=1e-12, abs=1e-12
+        )
 >       assert grad_res["hpwl"] < 0.70 * rand_res["hpwl"]
 E       assert 7941.161792559242 < (0.7 * 5197.668362544308)
 
-tests/test_placer.py:26: AssertionError
+tests/test_placer.py:29: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_placer.py::test_gradient_placer_produces_legal_placement_beating_random[0.35]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 3.59s
+1 failed in 1.50s
 
 === CAUGHT M30_stats_average_of_ratios_defect ===
 exit_code=1
@@ -1129,7 +1133,7 @@ tests/test_stats.py:25: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_stats.py::test_paired_ratio_ci_hand_cases - assert 0.825 ==...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.07s
+1 failed in 2.23s
 
 === CAUGHT M31_stats_allow_degenerate_interval ===
 exit_code=1
@@ -1155,7 +1159,7 @@ tests/test_stats.py:51: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_stats.py::test_mean_ci_and_interval_formatting - AssertionE...
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 2.31s
+1 failed, 2 passed in 1.01s
 
 === CAUGHT M32_cpp_legaliser_drop_clearance ===
 exit_code=1
@@ -1190,11 +1194,11 @@ n = 25, util = 0.35, seed = 4
 >           assert rep_c["geometrically_legal"] is True
 E           assert False is True
 
-tests/test_cpp_parity.py:37: AssertionError
+tests/test_cpp_parity.py:50: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_cpp_parity.py::test_cpp_and_python_legaliser_parity[25-0.35-4]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed in 2.14s
+1 failed, 1 passed in 2.43s
 
 === CAUGHT M33_cpp_sa_accept_only_uphill_shifts ===
 exit_code=1
@@ -1217,6 +1221,9 @@ _____________ test_sa_fixed_moves_determinism_and_wallclock_budget _____________
         assert (
             check_legality(board, r_timed["x"], r_timed["y"])["geometrically_legal"] is True
         )
+        expired = run_simulated_annealing(board, seed=80, budget_sec=1e-9)
+        assert expired["total_moves"] == 0
+        assert expired["legal_ok"] is True
     
         # Pure shift moves (p_swap=0.0) must also lower HPWL substantially on their own.
         r_shift = run_simulated_annealing(
@@ -1230,11 +1237,11 @@ _____________ test_sa_fixed_moves_determinism_and_wallclock_budget _____________
 >       assert r_shift["best_hpwl"] < 0.85 * r_shift["initial_hpwl"]
 E       assert 3836.85147493967 < (0.85 * 3836.85147493967)
 
-tests/test_sa.py:74: AssertionError
+tests/test_sa.py:77: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_sa.py::test_sa_fixed_moves_determinism_and_wallclock_budget
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 2 passed in 3.24s
+1 failed, 2 passed in 1.16s
 
 === CAUGHT M34_cpp_sa_skip_net_span_y_axis ===
 exit_code=1
@@ -1283,5 +1290,326 @@ tests/test_sa.py:44: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_sa.py::test_sa_legality_improvement_and_best_tracking[40-0.35]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed in 2.14s
+1 failed in 1.05s
+
+=== CAUGHT M35_sa_accept_nan_budget ===
+exit_code=1
+failing_node=FAILED tests/test_sa_inputs.py::test_annealer_rejects_a_call_without_a_stopping_rule
+F
+=================================== FAILURES ===================================
+_____________ test_annealer_rejects_a_call_without_a_stopping_rule _____________
+
+    def test_annealer_rejects_a_call_without_a_stopping_rule() -> None:
+        board = make_board(seed=15, n=40, utilisation=0.35)
+        with pytest.raises(ValueError, match="budget_sec"):
+            run_simulated_annealing(board, seed=1, budget_sec=0.0)
+>       with pytest.raises(ValueError, match="budget_sec"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_sa_inputs.py:15: Failed
+=========================== short test summary info ============================
+FAILED tests/test_sa_inputs.py::test_annealer_rejects_a_call_without_a_stopping_rule
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.49s
+
+=== CAUGHT M36_sa_skip_pin_index_check ===
+exit_code=1
+failing_node=FAILED tests/test_sa_inputs.py::test_annealer_rejects_decoupling_rules_that_leave_the_board
+.F
+=================================== FAILURES ===================================
+_________ test_annealer_rejects_decoupling_rules_that_leave_the_board __________
+
+    def test_annealer_rejects_decoupling_rules_that_leave_the_board() -> None:
+        board = make_board(seed=15, n=40, utilisation=0.35)
+        assert board.decoupling
+        rule = board.decoupling[0]
+        broken = (
+            replace(rule, cap_id=-1),
+            replace(rule, ic_id=len(board.components)),
+            replace(rule, ic_pin=999),
+            replace(rule, d_max=float("nan")),
+        )
+        for bad_rule in broken:
+            board.decoupling[0] = bad_rule
+            with pytest.raises(ValueError, match="decoupling"):
+>               run_simulated_annealing(board, seed=1, budget_sec=0.0, max_moves=10)
+
+tests/test_sa_inputs.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+board = Board(width=37.719642476718, height=37.71964247671799, components=[Component(comp_id=0, kind='hole', width=3.0, height...dge_margin=0.5, max_net_degree=50, meta={'seed': 15, 'n': 40, 'target_utilisation': 0.35, 'n_fixed': 6, 'n_blocks': 2})
+seed = 1, budget_sec = 0.0, params = None, max_moves = 10, use_decoupling = True
+
+    def run_simulated_annealing(
+        board: Board,
+        seed: int,
+        budget_sec: float,
+        params: SAParams | None = None,
+        max_moves: int = 0,
+        use_decoupling: bool = True,
+    ) -> dict[str, Any]:
+        """Run C++ simulated annealing from a legalised random start within budget_sec."""
+        if not np.isfinite(budget_sec) or (budget_sec <= 0.0 and max_moves <= 0):
+            raise ValueError("Give a finite budget_sec above 0 or a positive max_moves")
+        if use_decoupling:
+            _validate_decoupling(board)
+        cfg = params if params is not None else SAParams()
+        n = len(board.components)
+        out_x = np.zeros(n, dtype=np.float64)
+        out_y = np.zeros(n, dtype=np.float64)
+        final_x = np.zeros(n, dtype=np.float64)
+        final_y = np.zeros(n, dtype=np.float64)
+        stats = np.zeros(8, dtype=np.float64)
+        if n == 0:
+            return {
+                "x": out_x,
+                "y": out_y,
+                "final_x": final_x,
+                "final_y": final_y,
+                "legal_ok": True,
+                "initial_hpwl": 0.0,
+                "best_hpwl": 0.0,
+                "final_hpwl": 0.0,
+                "best_energy": 0.0,
+                "final_energy": 0.0,
+                "total_moves": 0,
+                "accepted_moves": 0,
+                "elapsed_sec": 0.0,
+            }
+    
+        lib = get_cpp_lib()
+        w, h, fixed_bool, x0, y0 = board.component_arrays()
+        w_c = np.ascontiguousarray(w, dtype=np.float64)
+        h_c = np.ascontiguousarray(h, dtype=np.float64)
+        f_c = np.ascontiguousarray(fixed_bool, dtype=np.uint8)
+        x0_c = np.ascontiguousarray(x0, dtype=np.float64)
+        y0_c = np.ascontiguousarray(y0, dtype=np.float64)
+        ko_c = _keepout_flat(board)
+    
+        packed = board.packed_nets()
+        net_off_c = np.ascontiguousarray(packed.net_offsets, dtype=np.int32)
+        pin_comp_c = np.ascontiguousarray(
+            packed.pin_comp if len(packed.pin_comp) else [0], dtype=np.int32
+        )
+        pin_dx_c = np.ascontiguousarray(
+            packed.pin_dx if len(packed.pin_dx) else [0.0], dtype=np.float64
+        )
+        pin_dy_c = np.ascontiguousarray(
+            packed.pin_dy if len(packed.pin_dy) else [0.0], dtype=np.float64
+        )
+    
+        n_dec = len(board.decoupling) if use_decoupling else 0
+        if n_dec > 0:
+            dec_cap_c = np.ascontiguousarray(
+                [r.cap_id for r in board.decoupling], dtype=np.int32
+            )
+            dec_ic_c = np.ascontiguousarray(
+                [r.ic_id for r in board.decoupling], dtype=np.int32
+            )
+            dec_dx_c = np.ascontiguousarray(
+>               [board.components[r.ic_id].pins[r.ic_pin][0] for r in board.decoupling],
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                dtype=np.float64,
+            )
+E           IndexError: list index out of range
+
+/tmp/diffplace_mut_gb0w87n5/src/diffplace/sa.py:105: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_sa_inputs.py::test_annealer_rejects_decoupling_rules_that_leave_the_board
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 1.04s
+
+=== CAUGHT M37_sa_skip_decoupling_distance_check ===
+exit_code=1
+failing_node=FAILED tests/test_sa_inputs.py::test_annealer_rejects_decoupling_rules_that_leave_the_board
+.F
+=================================== FAILURES ===================================
+_________ test_annealer_rejects_decoupling_rules_that_leave_the_board __________
+
+    def test_annealer_rejects_decoupling_rules_that_leave_the_board() -> None:
+        board = make_board(seed=15, n=40, utilisation=0.35)
+        assert board.decoupling
+        rule = board.decoupling[0]
+        broken = (
+            replace(rule, cap_id=-1),
+            replace(rule, ic_id=len(board.components)),
+            replace(rule, ic_pin=999),
+            replace(rule, d_max=float("nan")),
+        )
+        for bad_rule in broken:
+            board.decoupling[0] = bad_rule
+>           with pytest.raises(ValueError, match="decoupling"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_sa_inputs.py:31: Failed
+=========================== short test summary info ============================
+FAILED tests/test_sa_inputs.py::test_annealer_rejects_decoupling_rules_that_leave_the_board
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 0.97s
+
+=== CAUGHT M38_s1_skip_legality_abort ===
+exit_code=1
+failing_node=FAILED tests/test_schema.py::test_s1_stops_when_a_method_returns_an_illegal_placement
+F
+=================================== FAILURES ===================================
+___________ test_s1_stops_when_a_method_returns_an_illegal_placement ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10e7a3d40>
+
+    def test_s1_stops_when_a_method_returns_an_illegal_placement(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            "diffplace.studies.check_legality",
+            lambda board, x, y: {"geometrically_legal": False},
+        )
+        with pytest.raises(RuntimeError, match="not geometrically legal"):
+>           run_study_s1(
+                sizes=[20],
+                utilisations=[0.35],
+                seeds=[1],
+                sa_params=SAParams(),
+                placer_cfg=PlacerConfig(max_iters=12),
+            )
+
+tests/test_schema.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sizes = [20], utilisations = [0.35], seeds = [1]
+sa_params = SAParams(c_t0=1.5, r_cool=0.0003, p_swap=0.2, s_scale=0.25, dec_weight=4.0)
+placer_cfg = PlacerConfig(max_iters=12, lr_init_frac=0.025, lr_final_frac=0.001, gamma_start_frac=0.1, gamma_end_frac=0.005, gamma_..._mode='centre', use_keepout=True, use_decoupling=True, stop_on_converge=True, chunk_size=1024, repair_decoupling=False)
+
+    def run_study_s1(
+        sizes: list[int],
+        utilisations: list[float],
+        seeds: list[int],
+        sa_params: SAParams,
+        placer_cfg: PlacerConfig | None = None,
+    ) -> tuple[dict[str, Any], dict[str, Any] | None]:
+        """Run S1 equal-wall-clock quality comparison on a single CPU thread."""
+        torch.set_num_threads(1)
+        _warmup_kernels()
+        p_cfg = placer_cfg if placer_cfg is not None else PlacerConfig()
+        methods = ["random", "quadratic", "sa_1x", "sa_4x", "grad"]
+        cells: list[dict[str, Any]] = []
+        layout_snapshot: dict[str, Any] | None = None
+    
+        for util in utilisations:
+            for n in sizes:
+                per_method_hpwl: dict[str, list[float]] = {m: [] for m in methods}
+                per_method_sec: dict[str, list[float]] = {m: [] for m in methods}
+                per_method_legal: dict[str, list[bool]] = {m: [] for m in methods}
+                per_method_dec_v: dict[str, list[int]] = {m: [] for m in methods}
+                per_method_dec_tot: list[int] = []
+                best_hpwls: list[float] = []
+                grad_pre_hpwls: list[float] = []
+                instances_out: list[dict[str, Any]] = []
+    
+                for sd in seeds:
+                    board = make_board(seed=sd, n=n, utilisation=util)
+                    g_res = run_gradient_placer(
+                        board, seed=sd + 1000, config=p_cfg, device="cpu"
+                    )
+                    budget = float(g_res["elapsed_sec"])
+    
+                    sa1_res = run_simulated_annealing(
+                        board, seed=sd + 2000, budget_sec=budget, params=sa_params
+                    )
+                    sa4_res = run_simulated_annealing(
+                        board, seed=sd + 3000, budget_sec=4.0 * budget, params=sa_params
+                    )
+                    q_res = run_quadratic_placement(board)
+                    r_res = run_random_placement(board, seed=sd + 4000)
+    
+                    raw_map = {
+                        "random": (r_res["x"], r_res["y"], r_res["elapsed_sec"]),
+                        "quadratic": (q_res["x"], q_res["y"], q_res["elapsed_sec"]),
+                        "sa_1x": (sa1_res["x"], sa1_res["y"], sa1_res["elapsed_sec"]),
+                        "sa_4x": (sa4_res["x"], sa4_res["y"], sa4_res["elapsed_sec"]),
+                        "grad": (g_res["x"], g_res["y"], g_res["elapsed_sec"]),
+                    }
+    
+                    inst_hpwls: dict[str, float] = {}
+                    inst_legs: dict[str, dict[str, Any]] = {}
+                    for m_name, (mx, my, msec) in raw_map.items():
+                        leg = check_legality(board, mx, my)
+                        if False:
+                            raise RuntimeError(
+                                f"S1 {m_name} placement is not geometrically legal "
+                                f"(N={n}, utilisation={util}, seed={sd})"
+                            )
+                        hp = compute_hpwl(board, mx, my)
+                        inst_hpwls[m_name] = hp
+                        inst_legs[m_name] = leg
+                        per_method_hpwl[m_name].append(hp)
+                        per_method_sec[m_name].append(float(msec))
+                        per_method_legal[m_name].append(bool(leg["geometrically_legal"]))
+>                       per_method_dec_v[m_name].append(int(leg["decoupling_violations"]))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                       KeyError: 'decoupling_violations'
+
+/tmp/diffplace_mut_gb0w87n5/src/diffplace/studies.py:201: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_schema.py::test_s1_stops_when_a_method_returns_an_illegal_placement
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.97s
+
+=== CAUGHT M39_cpp_fixed_pair_drop_clearance ===
+exit_code=1
+failing_node=FAILED tests/test_cpp_parity.py::test_cpp_invalid_fixed_geometry_fails_without_placing[components1-keepouts1-fixed_overlap]
+........F
+=================================== FAILURES ===================================
+_ test_cpp_invalid_fixed_geometry_fails_without_placing[components1-keepouts1-fixed_overlap] _
+
+components = [Component(comp_id=0, kind='fixed', width=2.0, height=2.0, pins=[], fixed=True, x=4.0, y=4.0), Component(comp_id=1, kind='fixed', width=2.0, height=2.0, pins=[], fixed=True, x=6.1, y=4.0)]
+keepouts = [], reason = 'fixed_overlap'
+
+    @pytest.mark.parametrize(
+        ("components", "keepouts", "reason"),
+        [
+            (
+                [
+                    Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+                    Component(1, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+                ],
+                [],
+                "fixed_overlap",
+            ),
+            (
+                [
+                    Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0),
+                    Component(1, "fixed", 2.0, 2.0, [], True, 6.1, 4.0),
+                ],
+                [],
+                "fixed_overlap",
+            ),
+            (
+                [Component(0, "fixed", 2.0, 2.0, [], True, 1.0, 4.0)],
+                [],
+                "fixed_outside_board",
+            ),
+            (
+                [Component(0, "fixed", 2.0, 2.0, [], True, 4.0, 4.0)],
+                [KeepOut(4.0, 4.0, 1.0, 1.0)],
+                "fixed_keepout_overlap",
+            ),
+        ],
+    )
+    def test_cpp_invalid_fixed_geometry_fails_without_placing(
+        components: list[Component], keepouts: list[KeepOut], reason: str
+    ) -> None:
+        board = Board(12.0, 12.0, components, [], keepouts)
+        target = np.full(len(components), 6.0)
+        out_x, out_y, ok, actual_reason = legalise_cpp_detailed(board, target, target)
+    
+>       assert ok is False
+E       assert True is False
+
+tests/test_cpp_parity.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cpp_parity.py::test_cpp_invalid_fixed_geometry_fails_without_placing[components1-keepouts1-fixed_overlap]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 8 passed in 11.76s
 
