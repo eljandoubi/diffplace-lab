@@ -26,7 +26,7 @@ Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% 
 
 ### S1: Equal wall-clock quality
 
-Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `results/s1_equal_time.json`; SA tuned on disjoint seeds `101` to `103` in `results/sa_tuning.json`: `c_t0=1.0, r_cool=2e-4, p_swap=0.1, s_scale=0.35, dec_weight=4.0`). Columns `Random` through `Grad` report geometrically legal HPWL divided by the best geometrically legal HPWL on each instance; all 350 runs (`100%`) produced geometrically legal placements.
+Measured on one `Darwin-arm64` host with one CPU thread; committed per-cell load averages range from `9.66` to `34.07` (`results/s1_equal_time.json`). SA used the Linux-tuned parameters from disjoint seeds `101` to `103` in `results/sa_tuning.json`: `c_t0=1.0, r_cool=2e-4, p_swap=0.1, s_scale=0.35, dec_weight=4.0`. Columns `Random` through `Grad` report geometrically legal HPWL divided by the best geometrically legal HPWL on each instance; all 350 runs (`100%`) produced geometrically legal placements.
 
 | Util | N | Random | Quadratic | SA (1x) | SA (4x) | Grad | Grad vs SA (1x) | Grad time (s) | Dec viol (SA1 / Grad) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ Measured on one `Darwin-arm64` host (`1` CPU thread; load averages per cell in `
 
 S1b is exploratory, not pre-registered. It keeps the S1 boards and seeds, starts the gradient placer from the sparse quadratic solve, and gives SA the measured wall-clock of each gradient run. H1 keeps its verdict for the committed default start.
 
-The table below is generated from `results/s1b_quadratic_equal_time.json`.
+The table below is generated from `results/s1b_quadratic_equal_time.json`. It ran on `Darwin-arm64` with one CPU thread and final load averages `16.73`, `17.61`, and `15.46`.
 
 | Util | N | Quadratic grad HPWL | SA HPWL | Gradient vs SA (95% CI) | Grad time (s) | SA overrun (max) |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -89,7 +89,7 @@ Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u =
 
 ### S3: Schedule and start ablations
 
-Measured at $N = 400$ over seeds `1` to `5` (`results/s3_ablations.json`, `1` CPU thread).
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s3_ablations.json`; final load averages `10.65`, `15.18`, `14.99`).
 
 | Util | Variant | Geometrically legal HPWL (mm) | vs default (95% CI) | Before legalisation overlap | Dec viol |
 |---:|---|---:|---:|---:|---:|
@@ -110,7 +110,7 @@ Measured at $N = 400$ over seeds `1` to `5` (`results/s3_ablations.json`, `1` CP
 
 ### S4: Constraint cost
 
-Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.6` decoupling pairs per board on average). Post-legalisation keep-out overlap area is `0.00 mm^2` in every mode.
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s4_constraints.json`; final load averages `11.67`, `15.02`, `14.94`; `39.6` decoupling pairs per board on average). Post-legalisation keep-out overlap area is `0.00 mm^2` in every mode.
 
 | Util | Penalties | Pre HPWL | Geometrically legal HPWL | vs none (95% CI) | Pre keep-out area (mm^2) | Pre legalisation dec viol / mean excess (mm) | Post legalisation dec viol / mean excess (mm) |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -125,7 +125,7 @@ Measured at $N = 400$ over seeds `1` to `5` (`results/s4_constraints.json`, `39.
 
 ### S5: Shuffled connectivity control
 
-Measured at $N = 400$ over seeds `1` to `5` (`results/s5_structure.json`). Each board gets one degree-preserving connectivity shuffle and one random layout in each condition. The shuffle changes active-net structure while retaining the decoupling pairs, so it is a partial structural control.
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s5_structure.json`; final load averages `12.03`, `14.92`, `14.90`). Each board gets one degree-preserving connectivity shuffle and one random layout in each condition. The shuffle changes active-net structure while retaining the decoupling pairs, so it is a partial structural control.
 
 For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \mathrm{HPWL}_{\mathrm{random}}$ over boards. The reported ratio is shuffled gain divided by structured gain, recomputed on every joint bootstrap resample of boards.
 
@@ -156,22 +156,23 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Tune SA on disjoint validation seeds (`101, 102, 103`), run the single-thread CPU studies (`S1`, `S3`, `S4`, `S5`), and evaluate the offline fault suite:
+New runs default to `results/runs/<os>-<arch>` and do not overwrite the tracked headline files. The CPU command uses the tracked tuned SA parameters when it runs S1 or S1b:
 
 ```bash
-OMP_NUM_THREADS=1 python3 scripts/tune_sa.py
 OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only cpu_ablations
-OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only s1
+OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only s1b
 python3 scripts/mutants.py
 ```
 
-On a machine with a CUDA GPU (or a Colab GPU runtime), run `S2` and `S1` via `scripts/gpu_phase.sh`, then render figures and Markdown tables:
+`scripts/gpu_phase.sh` writes S2 and S1 to the ignored `results/linux_gpu` directory. `scripts/report.py` and `scripts/plot_figures.py` read the tracked `results/` by default; point `--results-dir` at another machine directory to inspect a new run.
 
 ```bash
 bash scripts/gpu_phase.sh
-python3 scripts/plot_figures.py
-python3 scripts/report.py
+python3 scripts/plot_figures.py --results-dir results/linux_gpu
+python3 scripts/report.py --results-dir results/linux_gpu
 ```
+
+The headline SA tuning in `results/sa_tuning.json` ran on a `Linux-x86_64` VM CPU at final load averages `1.26`, `0.85`, and `0.46`. The annealer rescales its cooling over elapsed and remaining budget, so `r_cool=2e-4` is a final-to-initial temperature ratio rather than a machine-specific move interval.
 
 ## Method notes
 

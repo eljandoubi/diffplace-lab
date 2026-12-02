@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 from pathlib import Path
 
 import torch
@@ -20,9 +21,18 @@ from diffplace.studies import (
 )
 
 
-def _load_sa_params(results_dir: Path) -> SAParams:
-    """Load tuned SA parameters from results/sa_tuning.json if present."""
-    p = results_dir / "sa_tuning.json"
+def _machine_results_dir() -> Path:
+    """Return a machine-specific untracked output directory."""
+    root = Path(__file__).resolve().parents[1]
+    machine = f"{platform.system()}-{platform.machine()}".lower().replace("/", "_")
+    return root / "results" / "runs" / machine
+
+
+def _load_sa_params(results_dir: Path, tuning_path: Path | None = None) -> SAParams:
+    """Load tuned SA parameters from an explicit path or the tracked tuning file."""
+    p = tuning_path if tuning_path is not None else results_dir / "sa_tuning.json"
+    if not p.exists() and tuning_path is None:
+        p = Path(__file__).resolve().parents[1] / "results" / "sa_tuning.json"
     if not p.exists():
         return SAParams()
     data = json.loads(p.read_text())
@@ -37,7 +47,10 @@ def _load_sa_params(results_dir: Path) -> SAParams:
 
 
 def _write_json(path: Path, obj: object) -> None:
-    """Write formatted JSON and print the target path."""
+    """Write formatted JSON outside the tracked headline directory."""
+    tracked_dir = (Path(__file__).resolve().parents[1] / "results").resolve()
+    if path.parent.resolve() == tracked_dir:
+        raise ValueError("run_studies.py cannot overwrite tracked headline results")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n")
     print(path)
@@ -71,7 +84,13 @@ def main() -> None:
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "results",
+        default=_machine_results_dir(),
+    )
+    parser.add_argument(
+        "--sa-params",
+        type=Path,
+        default=None,
+        help="Path to tuned SA parameters; the tracked file is used by default.",
     )
     args = parser.parse_args()
 
@@ -91,7 +110,7 @@ def main() -> None:
         _write_json(res_dir / "s5_structure.json", run_study_s5(n=400, seeds=seeds))
 
     if args.only in ("s1", "all"):
-        sa_params = _load_sa_params(res_dir)
+        sa_params = _load_sa_params(res_dir, args.sa_params)
         s1_out, layout_out = run_study_s1(
             sizes=s1_sizes,
             utilisations=[0.35, 0.60],
@@ -109,7 +128,7 @@ def main() -> None:
                 sizes=s1b_sizes,
                 utilisations=[0.35, 0.60],
                 seeds=seeds,
-                sa_params=_load_sa_params(res_dir),
+                sa_params=_load_sa_params(res_dir, args.sa_params),
             ),
         )
 

@@ -13,8 +13,15 @@ export PYTHONPATH="$ROOT/src:${PYTHONPATH:-}"
 make CXX=g++
 
 if [ ! -f "$ROOT/results/sa_tuning.json" ]; then
-    python3 "$ROOT/scripts/tune_sa.py"
+    echo "results/sa_tuning.json is required for the tracked SA parameters" >&2
+    exit 1
 fi
 
-python3 "$ROOT/scripts/run_studies.py" --only s2 --s2-iters 80 --s2-sizes 50,100,200,400,800,1600,3200,6400
-python3 "$ROOT/scripts/run_studies.py" --only s1 --s1-sizes 50,100,200,400,800,1600,3200
+RUN_DIR="$ROOT/results/linux_gpu"
+SA_PARAMS="$ROOT/results/sa_tuning.json"
+
+python3 "$ROOT/scripts/run_studies.py" --only s2 --s2-iters 80 \
+    --s2-sizes 50,100,200,400,800,1600,3200,6400 --results-dir "$RUN_DIR"
+python3 "$ROOT/scripts/run_studies.py" --only s1 \
+    --s1-sizes 50,100,200,400,800,1600,3200 --results-dir "$RUN_DIR" \
+    --sa-params "$SA_PARAMS"

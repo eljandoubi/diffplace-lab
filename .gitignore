@@ -14,3 +14,5 @@ dist/
 build/
 *.egg-info/
 src/*.egg-info/
+results/runs/
+results/linux_gpu/
