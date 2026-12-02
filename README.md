@@ -17,10 +17,10 @@ Committed before running the benchmark studies. Every threshold below is fixed i
 
 Hypothesis verdicts over seeds `1` to `5` (10,000-resample paired sum-ratio 95% bootstrap intervals). Here, geometrically legal means only that hard geometry passes. Decoupling is a separate soft rule, and every HPWL comparison is conditional on both methods allowing decoupling violations.
 
-- H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. At $N=3200, u=0.35$, one gradient run takes `65.64 s`, while the compiled annealer uses the same measured wall-clock budget. S3 compares gradient start variants at a fixed iteration count, not at equal wall-clock time; its `init_quadratic` result does not test H1.
-- H2 (not rejected, noninferiority not claimed): At $N=50$ and $N=100$, the intervals at $u=0.35$ contain 0%, at `[-7.2, 10.0]%` and `[-2.2, 41.8]%`. The $u=0.60$ intervals are positive at `[5.9, 41.6]%` and `[4.1, 34.3]%`. No noninferiority margin was fixed in advance, so these results do not reject H2, but they do not establish noninferiority.
+- H1 (no): With the default centre-plus-noise start on one CPU thread (`results/s1_equal_time.json`), legalised gradient HPWL exceeds `SA (1x)` at every $N \ge 400$, from `+32.2%` (`[20.2, 45.6]%`) at $N=400, u=0.35$ to `+257.1%` (`[240.4, 273.7]%`) at $N=3200, u=0.35$ and `+261.0%` (`[251.0, 274.1]%`) at $N=3200, u=0.60$. At $N=3200, u=0.35$, one gradient run takes `65.64 s`, while the compiled annealer uses the same measured wall-clock budget. S3 compares gradient start variants with the same iteration cap (260, with the default convergence stop), not at equal wall-clock time; its `init_quadratic` result does not test H1.
+- H2 (supported at $u=0.60$, inconclusive at $u=0.35$): At $u=0.60$ the intervals for gradient minus SA lie above 0%, at `[5.9, 41.6]%` for $N=50$ and `[4.1, 34.3]%` for $N=100$, so SA is not worse. At $u=0.35$ they include 0%, at `[-7.2, 10.0]%` and `[-2.2, 41.8]%`: the data neither show SA ahead nor rule out a gradient advantage of several percent. No noninferiority margin was fixed in advance, so noninferiority is not claimed.
 - H3 (no overall): At $u=0.60$, every legalisation interval lies above `5%`. At $u=0.35$, $N=200$ supports the ceiling with `+2.7%` (`[0.8, 4.8]%`), while $N=400$ is inconclusive because `+4.5%` (`[1.8, 7.9]%`) crosses `5%`. The other low-utilisation cells lie above or cross the threshold.
-- H4 (yes): At $N=50$, the full GPU iteration speedup interval is below 1x (`[0.40, 0.44]x`). At $N=1600$, its full interval is above 5x (`[8.25, 10.47]x`). The log-linear crossing between measured sizes 200 and 400 is $N=362.9$ for iteration time and $N=364.2$ for end-to-end time.
+- H4 (yes, from a historical run): At $N=50$, the full GPU iteration speedup interval is below 1x (`[0.40, 0.44]x`). At $N=1600$, its full interval is above 5x (`[8.25, 10.47]x`). The log-linear crossing between measured sizes 200 and 400 is $N=362.9$ for iteration time and $N=364.2$ for end-to-end time. The per-seed timings of this run were not stored, so the intervals cannot be recomputed from the committed file; the current runner stores them.
 - H5 (no): The `gamma_fixed_small` interval never establishes an increase of at least `3%`. It is `[-5.9, 1.2]%` at $u=0.35$ and `[-14.2, -4.7]%` at $u=0.60$, so the claimed degradation is rejected in both cells. `lambda_fixed_low` and `lambda_fixed_high` are separate ablations, not evidence that one schedule choice is uniquely necessary.
 - H6 (no at $u=0.35$; inconclusive at $u=0.60$): Re-wiring active nets at $N=400$ (`results/s5_structure.json`) gives aggregate gains of `80.4%` versus `52.3%` at $u=0.35$ and `64.4%` versus `32.2%` at $u=0.60$. The shuffled-to-structured gain ratio is `0.651` (`[0.636, 0.665]`) and `0.500` (`[0.464, 0.530]`). The low-utilisation interval is wholly above `0.5`; the high-utilisation interval crosses it.
 
@@ -51,7 +51,7 @@ Measured on one `Darwin-arm64` host with one CPU thread; committed per-cell load
 
 ### S1b: Quadratic-start equal-time comparison
 
-S1b is exploratory, not pre-registered. It keeps the S1 boards and seeds, starts the gradient placer from the sparse quadratic solve, and gives SA the measured wall-clock of each gradient run. H1 keeps its verdict for the committed default start.
+S1b is exploratory, not pre-registered. It keeps the S1 boards and seeds, starts the gradient placer from the sparse quadratic solve, and gives SA the measured wall-clock of each gradient run. H1 keeps its verdict for the committed default start. The five boards are those of S1 and S3 and each has one annealing seed, so S1b needs confirmation on held-out boards. At $N=400$ the mean number of violated decoupling pairs is 4.6 for the gradient placer against 16.2 for SA at $u=0.35$, and 16.0 against 19.4 at $u=0.60$ (`results/s1b_quadratic_equal_time.json`).
 
 `results/s1b_quadratic_equal_time.json` records a `Darwin-arm64` run with one CPU thread and final load averages `23.12`, `34.97`, and `35.72`.
 
@@ -91,7 +91,7 @@ Measured on one `Linux-x86_64` host (`1` CPU thread vs NVIDIA Tesla T4 GPU, `u =
 
 ### S3: Schedule and start ablations
 
-Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s3_ablations.json`; final load averages `30.11`, `25.15`, `22.93`).
+Measured on `Darwin-arm64` at $N = 400$ over seeds `1` to `5` with one CPU thread (`results/s3_ablations.json`; final load averages `30.11`, `25.15`, `22.93`). The cap is 260 iterations with the default convergence stop, and the iteration counts were not stored.
 
 | Util | Variant | Geometrically legal HPWL (mm) | vs default (95% CI) | Before legalisation overlap | Dec viol |
 |---:|---|---:|---:|---:|---:|
@@ -154,12 +154,12 @@ For each condition, gain is $1 - \sum \mathrm{HPWL}_{\mathrm{placer}} / \sum \ma
 - `src/diffplace/legaliser_py.py` and `cpp/diffplace_core.cpp`: largest-first spatial grid-hash spiral legaliser with quadrant macro fallback in pure Python and C++17 (`ctypes` wrapper in `src/diffplace/_cpp.py`), plus single-threaded C++17 simulated annealing (`src/diffplace/sa.py`).
 - `src/diffplace/baselines.py` and `src/diffplace/placer.py`: sparse clique-model quadratic placement, random legalised placement, and the PyTorch Adam gradient placer.
 - `src/diffplace/stats.py` and `src/diffplace/studies.py`: paired sum-ratio bootstrap intervals and runners for SA validation tuning and studies S1 to S5.
-- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, and `mutants.py` (`34` hand-made code faults evaluated offline in `results/mutants.txt`: clean control passed, `34` caught, `0` survived, `0` errors; failure nodes and output are in `results/mutants_failures.log`).
-- `tests/`: `58` unit, property, C++/Python parity, and schema tests. `tests/test_defaults.py` pins exact reference outputs and runs on macOS arm64 only; other platforms run its structural checks. CI runs `make CXX=g++`, `ruff check .`, `ruff format --check .`, and `pytest -q` on Python 3.11 and 3.12. `mutants.py` runs offline.
+- `scripts/`: `tune_sa.py`, `run_studies.py`, `gpu_phase.sh`, `plot_figures.py`, `report.py`, `timing_boundary.py`, and `mutants.py` (`39` hand-made code faults evaluated offline in `results/mutants.txt`: clean control passed, `39` caught, `0` survived, `0` errors; failure nodes and output are in `results/mutants_failures.log`).
+- `tests/`: `64` unit, property, C++/Python parity, and schema tests. `tests/test_defaults.py` pins exact reference outputs and runs on macOS arm64 only; other platforms run its structural checks. CI runs `make CXX=g++`, `ruff check .`, `ruff format --check .`, and `pytest -q` on Python 3.11 and 3.12. `mutants.py` runs offline.
 
 ## Reproduce
 
-Build the C++17 shared library and run the unit test suite on CPU:
+Build the C++17 shared library and run the unit test suite on CPU. Install in editable mode from the clone: the native source lives outside the Python package, so a wheel does not carry it.
 
 ```bash
 make
@@ -167,7 +167,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-New runs default to `results/runs/<os>-<arch>` and do not overwrite the tracked headline files. The CPU command uses the tracked tuned SA parameters when it runs S1 or S1b:
+`run_studies.py` and `gpu_phase.sh` write to `results/runs/<os>-<arch>` (ignored by git) and do not overwrite the tracked headline files. `tune_sa.py --out`, `mutants.py --out --failure-log` and `plot_figures.py --results-dir` default to the tracked files in `results/`: give them another path for a trial run. The CPU command uses the tracked tuned SA parameters when it runs S1 or S1b:
 
 ```bash
 OMP_NUM_THREADS=1 python3 scripts/run_studies.py --only cpu_ablations \
@@ -203,9 +203,11 @@ Here $x_{e,\max}$ and $x_{e,\min}$ are detached net extrema so float32 exponenti
 
 For the gradient placer, overlap and keep-out intersection products are divided by half the sum of the two minimum footprint dimensions. The boundary penalty has weight 2 inside the ramped $\lambda$ term. Decoupling uses $\sum (e + 0.5e^2)$ over excess distances $e$ with weight clipped to $[2.5, 25]$ from $\lambda$. The reported overlap ratio is recomputed on the coordinates after the final Adam step and before legalisation.
 
-With `PlacerConfig(repair_decoupling=True)`, the placer searches a spiral grid around the IC pin for each violated pair after legalisation. It picks the feasible grid position nearest the capacitor's current position within $d_{\max}$, provided the move does not increase the total violation count. The repair leaves a pair alone if no such move exists.
+With `PlacerConfig(repair_decoupling=True)`, the placer searches a spiral grid around the IC pin for each violated pair after legalisation. It picks the feasible grid position nearest the capacitor's current position within $d_{\max}$, provided the move does not increase the total violation count. The repair leaves a pair alone if no such move exists. The guarantee is on the violation count only. A capacitor shared by two ICs can move away from a partner that is already violated, so total excess distance can rise, although it fell on all 10 boards of S4b. HPWL rose on 4 of those 10 boards, by at most 0.23%.
 
 The SA baseline runs in single-threaded C++17 starting from a legalised uniform random layout. Each move shifts one component with step proportional to temperature or swaps two movable components within 25% footprint tolerance, rejecting collisions in $O(1)$ via the spatial hash. Accepted moves update HPWL incrementally over incident active nets; $T_0$ is set from random feasible moves, the wall-clock deadline is checked before the first 1000-move block and at each block boundary, and the best geometrically legal state is returned. The tuned SA decoupling term is $4\sum e$, so it has a different scale from the gradient penalty.
+
+Equal wall-clock budgets follow each method's own clock. The gradient clock starts at the top of `run_gradient_placer`, so it covers the initial layout, tensor setup, Adam, the legaliser and the optional repair, and it stops before the exact HPWL and legality checks in Python. The SA clock starts inside the native call, after the Python code has packed the board, and covers the legalisation of the random start, the annealing and the exact final HPWL. `scripts/timing_boundary.py` measures what each wrapper adds outside its own clock (`results/timing_boundary.json`: board seed 1, one run per size, `Darwin-arm64`, final load averages `13.79`, `11.66`, and `12.46`). The gradient wrapper adds `4.2 ms` (0.23% of its inner time) at $N=400$ and `164.8 ms` (0.41%) at $N=3200$; the SA wrapper adds `2.2 ms` (0.12%) and `126.3 ms` (0.32%). The two methods differ by about 0.1% of the budget.
 
 ## Limits
 
@@ -214,6 +216,8 @@ The SA baseline runs in single-threaded C++17 starting from a legalised uniform 
 - Wirelength uses half-perimeter bounding boxes without routing congestion, layer assignment, or via costs.
 - Pairwise overlap evaluation scales as $O(N^2)$ per iteration in chunks rather than $O(N \log N)$ electrostatic FFT density.
 - Five instances per cell leave wide bootstrap intervals on effects smaller than about 2%. S1 ran on a loaded Mac. Raw per-seed paired timings are not available in the older committed S2 file.
+- The decoupling repair time was measured at $N=400$ only. Each candidate position recounts every decoupling pair, so the cost grows faster than linearly with the number of rules.
+- The result files round values to 2 to 5 decimals before the tables round them again, so a last printed digit can differ from rounding the unrounded value.
 
 ## License
 
